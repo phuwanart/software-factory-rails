@@ -25,6 +25,13 @@ Stop and tell the user if any of these fail:
   `bin/rubocop` and `bin/brakeman` since 7.2; `checks.sh` skips a step whose
   binstub is missing, so on an older app add the project's own equivalents.
 - `bin/rails test` (or `bundle exec rspec`) passes on the default branch.
+
+Warn the user, but go on, if this one fails:
+
+- `agent-browser --version` works. The builder and the UX and UI reviewers
+  use the `agent-browser` CLI to look at pages. Without it they fall back to
+  `curl` and the rendered HTML: no screenshots, no phone-width check. Mention
+  it again in your report.
 - None of the files in step 1 already exist. If one does, show the user the
   clash and ask before overwriting.
 

@@ -33,7 +33,9 @@ checks that `checks.sh` passes on `main` and in a fresh worktree.
 
 You need a Rails 7.1+ app, Claude Code 2.1.257 or later, `python3` (the
 factory's scripts and dashboard server; macOS ships it), and an authenticated
-[`gh`](https://cli.github.com/) that can push to the repo.
+[`gh`](https://cli.github.com/) that can push to the repo. The `agent-browser`
+CLI is optional but recommended: without it, agents check pages with `curl`
+and the UI reviewer can't take screenshots.
 
 ## The loop
 
