@@ -34,6 +34,8 @@ If the change shows up on a page, use it like a visitor would. Start the dev
 server from AGENTS.md in the worktree, in the background, on your port, with its own pid
 file so it doesn't clash with the other reviewer's server in the same worktree:
 `cd <worktree> && bin/rails db:prepare && bin/rails server -p <port> -P tmp/pids/server-<port>.pid -d`.
+With tailwindcss-rails, run `bin/rails tailwindcss:build` first: a fresh
+worktree has no compiled CSS.
 
 Then use the `agent-browser` CLI (run `agent-browser skills get core` first).
 Pass `--session <job-id>-ux` on every `agent-browser` call, so other jobs'
@@ -54,6 +56,13 @@ never kill by process name.
 - Forms: validation errors show next to the field and keep what was typed;
   flash messages say what happened; Turbo submits and redirects land somewhere
   sensible, including after a failed save (422).
+- Turbo: a failed save renders with `status: :unprocessable_entity` (or Turbo
+  shows no errors), a redirect after a DELETE uses `status: :see_other`, links
+  inside a Turbo Frame target the right frame or `_top` (no "Content missing"),
+  a Turbo Stream update also refreshes the flash and any counts it affects, and
+  the back button shows no stale state from the Turbo cache.
+- Stimulus: what a controller adds still makes sense before its JavaScript
+  connects, and it works with the keyboard as well as the mouse.
 - The copy is short, plain and consistent with the rest of the app.
 - Accessibility: real buttons and links, labels, focus order, keyboard use, and
   alt text.

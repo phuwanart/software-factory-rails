@@ -88,7 +88,8 @@ The approver escalates to a human when one of these is a product decision.
   `factory/config.json`: the gate fails any branch that modifies one.
 - Follow Rails conventions over invention: RESTful routes and controllers,
   validations and associations on the model, strong parameters, partials for
-  repeated markup, Hotwire (Turbo, Stimulus) before custom JavaScript. Name the
+  repeated markup, Hotwire (Turbo Frames and Streams, then Stimulus) before
+  custom JavaScript, Tailwind utilities from the theme before new CSS. Name the
   generator the builder should use where one fits (`bin/rails g migration ...`).
 - A schema change is a requirement for a migration, never an edit to
   `db/schema.rb` by hand. Say whether existing rows need a default or a

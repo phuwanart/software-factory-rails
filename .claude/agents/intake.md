@@ -51,7 +51,8 @@ For ACCEPT, rate:
 - **Surfaces**: `ui` if a user will see the change on a page or screen (views,
   partials, layouts, Turbo Streams, Stimulus controllers, CSS, mailer views),
   `security` if it touches auth, permissions, strong parameters, user input
-  reaching queries, shells or HTML, secrets or credentials, or payments. Both,
+  reaching queries, shells or HTML, Turbo Stream broadcasts, secrets or
+  credentials, or payments. Both,
   or `none`.
 
 ## Write intake.md

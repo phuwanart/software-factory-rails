@@ -1,43 +1,39 @@
-# Software Factory for Ruby on Rails
+# Software Factory for Rails
 
-A Rails edition of ZazenCodes' [Software Factory for Claude Code
-(v2)](https://github.com/zazencodes/zazencodes-season-3/tree/main/src/software-factory-claude-code-v2),
-with practices from Anthropic's [AI-native SDLC
+โรงงานซอฟต์แวร์ที่ทำงานจาก GitHub issues ของคุณ: ติด label `factory` ให้ issue
+แล้วสั่ง `/factory run` จากนั้น agents จะตัดสินว่าควรทำไหม เขียน spec ลงมือ build
+ทดสอบด้วย checks ของโปรเจกต์คุณเอง รีวิว แล้วเปิด pull request ที่ปิด issue นั้น
+approver จะ merge งานที่มั่นใจ และส่งที่เหลือให้คุณตัดสิน
+
+ปรับมาสำหรับแอป Ruby on Rails ที่ใช้ Hotwire (Turbo, Stimulus) และ Tailwind CSS
+ต่อยอดจาก [Software Factory for Claude Code (v2)](https://github.com/zazencodes/zazencodes-season-3/tree/main/src/software-factory-claude-code-v2)
+ของ ZazenCodes และนำแนวปฏิบัติจาก [AI-native SDLC
 playbook](https://claude.com/resources/articles/the-ai-native-sdlc-playbook)
-folded in. The pipeline, the scripts in `factory/bin/` and the dashboard are
-the upstream ones, unchanged; the checks, the agents' checklists and the
-install steps are rewritten for Rails. See [What's different for
-Rails](#whats-different-for-rails).
+ของ Anthropic มาใช้ ดูหัวข้อ "ส่วนที่ปรับสำหรับ Rails" ด้านล่าง
 
-A software factory that works through your GitHub issues. Label an issue
-`factory`, run `/factory run`, and agents decide whether it's worth building,
-write a spec, build it, test it with your own checks, review it, and open a
-pull request that closes the issue. The approver merges what it's sure of and
-hands you the rest.
+## ติดตั้ง
 
-## Install
-
-Open Claude Code in your Rails project and paste:
+เปิด Claude Code ในโปรเจกต์ Rails ของคุณแล้ววางข้อความนี้:
 
 ```text
 Install this software factory in this project from the reference folder:
 
-<path or GitHub URL of this folder>
+https://github.com/phuwanart/software-factory-rails
 ```
 
-Your agent reads [`INSTALL.md`](INSTALL.md), copies the skill, agents, scripts
-and dashboard, matches `factory/checks.sh` to your CI (RuboCop, Brakeman,
-Minitest or RSpec, asset builds), sorts out per-worktree databases and
-secrets, tailors the reviewers to your app, creates the GitHub labels, and
-checks that `checks.sh` passes on `main` and in a fresh worktree.
+ถ้า clone repo นี้ไว้ในเครื่องแล้ว จะใส่ path ของโฟลเดอร์แทน URL ก็ได้ agent จะอ่าน [`INSTALL.md`](INSTALL.md) (เขียนเป็นภาษาอังกฤษเพราะ agent เป็นคนอ่าน)
+คัดลอก skill, agents, scripts และ dashboard ปรับ `factory/checks.sh` ให้ตรงกับ CI
+ของคุณ (RuboCop, Brakeman, Minitest หรือ RSpec, การ build assets) จัดการฐานข้อมูล
+และ secrets แยกตาม worktree ปรับ reviewers ให้เข้ากับแอป สร้าง GitHub labels
+และตรวจว่า `checks.sh` ผ่านทั้งบน `main` และใน worktree ใหม่
 
-You need a Rails 7.1+ app, Claude Code 2.1.257 or later, `python3` (the
-factory's scripts and dashboard server; macOS ships it), and an authenticated
-[`gh`](https://cli.github.com/) that can push to the repo. The `agent-browser`
-CLI is optional but recommended: without it, agents check pages with `curl`
-and the UI reviewer can't take screenshots.
+สิ่งที่ต้องมี: แอป Rails 7.1 ขึ้นไป, Claude Code 2.1.257 ขึ้นไป, `python3`
+(ใช้รัน scripts และ dashboard; macOS มีให้แล้ว) และ
+[`gh`](https://cli.github.com/) ที่ login แล้วและ push เข้า repo ได้
+ส่วน `agent-browser` CLI ไม่บังคับแต่แนะนำ: ถ้าไม่มี agents จะเช็กหน้าเว็บด้วย
+`curl` แทน และ UI reviewer จะถ่าย screenshot ไม่ได้
 
-## The loop
+## วงจรการทำงาน
 
 ```
 issues labeled `factory`
@@ -60,11 +56,11 @@ approver (opus) ── APPROVE  → sync with main, gate again, gh pr merge
                 └─ ESCALATE → PR ready for you, issue labeled factory:needs-human
 ```
 
-One Claude Code session orchestrates every job, `concurrency` at a time
-(default 3). Each job gets its own git worktree and branch. All state lives in
-`factory/jobs/`, so if the session dies, `/factory run` picks every job back up.
+Claude Code session เดียวคุมทุก job ทำพร้อมกันได้ครั้งละ `concurrency` job
+(ค่าเริ่มต้น 3) แต่ละ job มี git worktree และ branch ของตัวเอง state ทั้งหมดอยู่ใน
+`factory/jobs/` ถ้า session ตาย สั่ง `/factory run` อีกครั้งก็จะทำต่อทุก job
 
-## Commands
+## คำสั่ง
 
 ```
 /factory run          drain the queue: every open `factory` issue, `concurrency` at a time; also resumes
@@ -72,29 +68,11 @@ One Claude Code session orchestrates every job, `concurrency` at a time
 /factory <anything>   talk to the factory: ask about jobs, give feedback, file a feature
 ```
 
-You approve by merging the PR on GitHub. To change an escalated PR, tell the
-factory what you want with `/factory`. To drop a job that waits on you or on
-its author, tell the factory to reject it.
+การอนุมัติคือการ merge PR บน GitHub ถ้าอยากให้แก้ PR ที่ถูก escalate บอก factory
+ด้วย `/factory` ว่าต้องการอะไร ถ้าจะทิ้ง job ที่รอคุณหรือรอผู้เขียน issue
+ให้บอก factory ให้ reject
 
-## The guide
-
-This folder is the companion to **A Developer's Guide to Software Factories**,
-a short PDF on how factories like this one work and how to run yours. I'll send
-you a copy when you [sign up to my newsletter](https://zazencodes.com/newsletter?utm_source=github&utm_medium=referral&utm_campaign=software-factory-claude-code-v2).
-
-<p align="center">
-  <a href="https://zazencodes.com/newsletter?utm_source=github&utm_medium=referral&utm_campaign=software-factory-claude-code-v2">
-    <img
-      src="docs/assets/software-factories-guide-promo.png"
-      alt="Software Factories — a developer's guide to issue-driven pipelines for coding agents"
-      width="100%"
-    >
-  </a>
-  <br>
-  <a href="https://zazencodes.com/newsletter?utm_source=github&utm_medium=referral&utm_campaign=software-factory-claude-code-v2">Get the free PDF</a>
-</p>
-
-## What's in here
+## มีอะไรอยู่ในนี้
 
 ```
 .claude/
@@ -116,13 +94,11 @@ factory/
   bin/route                   risk + surfaces → the job's reviewers and models
   dashboard.html              the board
 .claude/settings.json         stops the Read tool on master.key, credentials keys, .env
-examples/jobs/                finished jobs from a real run (upstream, not Rails)
 INSTALL.md                    instructions for the installing agent
 DESIGN.md                     how it works and why
 ```
 
-[`DESIGN.md`](DESIGN.md) explains each decision and lists what changed from
-[v1](../software-factory-claude-code).
+[`DESIGN.md`](DESIGN.md) อธิบายแต่ละการตัดสินใจและเหตุผล
 
 ## Dashboard
 
@@ -130,104 +106,69 @@ DESIGN.md                     how it works and why
 cd factory && python3 -m http.server
 ```
 
-Open <http://localhost:8000/dashboard.html>. Each job is a card with its issue
-and PR, a row of gate and review chips per round, its risk, cost and
-time. Click a card to read every file the job wrote; each one opens with a
-short summary of what happened in that step. To see the example
-jobs, copy `examples/jobs/` to `factory/jobs/` first.
+เปิด <http://localhost:8000/dashboard.html> แต่ละ job เป็นการ์ดหนึ่งใบ แสดง issue
+และ PR, แถบผล gate และ review ของแต่ละรอบ, ระดับความเสี่ยง, ค่าใช้จ่ายและเวลา
+คลิกการ์ดเพื่ออ่านทุกไฟล์ที่ job เขียน แต่ละไฟล์ขึ้นต้นด้วยสรุปสั้น ๆ ว่าขั้นนั้นเกิดอะไรขึ้น
 
-Cost is the API-equivalent price of each job's agents, read from Claude Code's
-transcripts. On a subscription plan it shows where the spend goes, not what
-you're billed.
+ค่าใช้จ่ายคือราคาเทียบเท่า API ของ agents ในแต่ละ job อ่านจาก transcripts ของ
+Claude Code ถ้าใช้แบบ subscription ตัวเลขนี้บอกว่าใช้ไปกับอะไร ไม่ใช่ยอดที่ถูกเรียกเก็บ
 
-## The example jobs
+## ส่วนที่ปรับสำหรับ Rails
 
-They are upstream's, from a test run on a small private calculator repo (not
-a Rails app), kept to show the dashboard. They ran with
-`concurrency: 2` and every agent on Haiku to keep it cheap.
+- **`factory/checks.sh`** รันขั้นตอนที่ผลไม่เปลี่ยนตามวันของ `config/ci.rb` ใน
+  Rails 8: `bundle install` เมื่อจำเป็น, `bin/rubocop`, `bin/brakeman`,
+  `bin/rails db:prepare`, `bin/rails test` ส่วน audit ของ gem และ importmap
+  ปล่อยให้ CI ทำ เพราะ advisory ใหม่ตัวเดียวจะทำให้ทุก job fail โดยไม่เกี่ยวกับ branch
+  upstream ทดสอบผ่าน `factory/bin/gate` บนแอป `rails new` (Rails 8.1) ที่มี
+  scaffold, seeds และ migration ใหม่ จาก worktree ใหม่: PASS โดยรัน tests,
+  ไม่โหลด seeds, apply migration และไม่ทิ้งไฟล์ค้าง; FAIL เมื่อเจอ RuboCop offence
+  และเมื่อแก้ protected path
+- **Worktrees กับ Rails**: แต่ละ worktree มีฐานข้อมูล SQLite ของตัวเอง
+  INSTALL.md จัดการกรณี Postgres/MySQL (แยกฐานข้อมูลต่อ worktree หรือใช้
+  `concurrency: 1`) และกรณีไม่มี `master.key` agents เปิด dev server ด้วย pid
+  file ของตัวเอง (`-P tmp/pids/server-<port>.pid`) ทำให้ UX และ UI reviewer
+  เปิด server คู่กันใน worktree เดียวได้
+- **Agents รู้จัก Rails**: intake ถือว่า migrations และ concerns ที่ใช้ร่วมกันมีความเสี่ยง,
+  spec มีหัวข้อ `## Plan`, builder ใช้ generators และ migrations และเขียน test
+  ที่ fail ก่อนแก้ bug, reviewers ตรวจ N+1, strong parameters, การ scope ผ่าน
+  `current_user` และ `html_safe` ส่วน approver จะ escalate เรื่องเปลี่ยน gem,
+  migration ที่ทำลายข้อมูล, auth, deploy (Kamal, Dockerfile, CI) และ credentials
+- **Hotwire และ Tailwind**: builder และ reviewers ใช้ Turbo Frames/Streams ก่อน
+  JavaScript เอง, สร้าง Stimulus ด้วย `bin/rails g stimulus`, ตรวจ
+  `status: :unprocessable_entity` และ `:see_other` ใน Turbo flow, ตรวจว่า
+  Turbo Stream broadcast ไม่หลุดไปถึงผู้ใช้อื่น, ใช้ utility จาก theme ของ Tailwind
+  แทน arbitrary values และไม่ต่อ class name ด้วย interpolation (Tailwind จะไม่
+  generate class นั้น) และสั่ง `bin/rails tailwindcss:build` ก่อนดูหน้าเว็บใน
+  worktree ใหม่
+- **`protected_paths`** ครอบคลุม encrypted credentials ด้วย
+- **ภาษา**: แต่ละ agent เขียนไฟล์ด้วยภาษาเดียวกับ issue ดังนั้น comment ของ intake
+  บน issue จะอ่านเป็นธรรมชาติสำหรับผู้เขียน ส่วน header, หัวข้อ `##`, โค้ด, commit
+  และชื่อ PR เป็นภาษาอังกฤษเสมอ ไม่ว่า `CLAUDE.md` ของผู้ใช้จะกำหนดภาษาอะไร
+- **ราคา** มี `claude-fable-5-2` ($8 / $40 ต่อ Mtok input / output ตามหน้า model
+  ของ Anthropic เดือนธันวาคม 2026) เพื่อให้ค่าใช้จ่ายของ intake ไม่ทำให้
+  `factory/bin/job` หยุด
 
-- **001-add-a-subtract-function**: low risk, no UI, so only the code reviewer
-  ran. Approved and merged through its PR.
-- **002-show-a-history-of**: a UI change, so the UX and UI reviewers ran too.
-  Merged.
-- **003-add-multiply-divide-power**: intake cut an oversized "scientific
-  calculator" issue down to three functions. The gate failed round 1 because
-  the builder edited a protected test file, and the job went to a human after
-  three rounds.
-- **005-add-a-crypto-miner**: rejected at intake.
+[`DESIGN.md`](DESIGN.md#ai-native-sdlc-playbook) แสดงว่าแนวปฏิบัติใน playbook
+ไปอยู่ตรงไหนของ factory
 
-## What's different for Rails
+## ค่าใช้จ่ายและความปลอดภัย
 
-- **`factory/checks.sh`** runs the deterministic steps of Rails 8's
-  `config/ci.rb`: `bundle install` when needed, `bin/rubocop`, `bin/brakeman`,
-  `bin/rails db:prepare`, `bin/rails test`. Gem and importmap audits are left
-  to CI, since a new advisory would fail every job regardless of its branch.
-  Tested through `factory/bin/gate` on a `rails new` app (Rails 8.1) with a
-  scaffold, seeds and a new migration, from fresh worktrees: PASS with tests
-  run, seeds not loaded, the migration applied, the tree left clean; FAIL on a
-  RuboCop offence and on an edited protected path.
-- **Worktrees and Rails**: every worktree gets its own SQLite databases;
-  INSTALL.md handles Postgres/MySQL (a database per worktree, or
-  `concurrency: 1`) and missing `master.key`. Agents start dev servers with
-  their own pid file (`-P tmp/pids/server-<port>.pid`), so the UX and UI
-  reviewers can run servers side by side in one worktree.
-- **Agents** know Rails: intake rates migrations and shared concerns as risk,
-  the spec has a `## Plan`, the builder uses generators and migrations, writes
-  a failing test first for bugs, and the reviewers check N+1s, strong
-  parameters, scoping through `current_user`, `html_safe`, Turbo form flows
-  and Tailwind/partials reuse. The approver escalates gem changes, destructive
-  migrations, auth, deploy (Kamal, Dockerfile, CI) and credentials.
-- **`protected_paths`** also covers encrypted credentials.
-- **Language**: each agent writes its file in the issue's language, so the
-  intake comment on the issue reads naturally to its author. Headers, `##`
-  headings, code, commits and PR titles stay in English, whatever language a
-  user's own `CLAUDE.md` asks for.
-- **Prices** include `claude-fable-5-2` ($8 / $40 per Mtok input / output,
-  from Anthropic's model page, December 2026), so intake's cost doesn't stop
-  `factory/bin/job`.
-
-[`DESIGN.md`](DESIGN.md#ai-native-sdlc-playbook) maps the playbook's
-practices onto the factory.
-
-## Cost and safety
-
-- It opens and merges real PRs and runs on your Claude plan. Start with
-  `concurrency: 1` and read every PR until you trust it.
-- Intake runs on Fable once per issue. Depending on your plan, Fable can bill
-  to usage credits rather than your plan's included usage.
-- Only issues labeled `factory` run, and only people with triage or write
-  access can add labels. Issue text reaches the agents as quoted data, never
-  as their instructions.
-- The factory pushes only `factory/*` branches, merges only through
-  `gh pr merge`, and never deploys.
-
-## More from ZazenCodes
-
-- **Agentic Coding Fundamentals**, the full course:
-  <https://zazencodes.com/courses/agentic-coding-fundamentals>
-- **Newsletter**, one email a week: <https://zazencodes.com/newsletter>
-- **YouTube**: <https://youtube.com/@ZazenCodes>
+- factory เปิดและ merge PR จริง และใช้โควตา Claude ของคุณ เริ่มด้วย
+  `concurrency: 1` และอ่านทุก PR จนกว่าจะไว้ใจ
+- intake รันบน Fable ครั้งเดียวต่อ issue แต่ละแผนอาจคิด Fable จาก usage credits
+  แทนโควตาที่รวมอยู่ในแผน
+- รันเฉพาะ issue ที่มี label `factory` และติด label ได้เฉพาะคนที่มีสิทธิ์ triage
+  หรือ write ข้อความใน issue ถึง agents ในรูปข้อมูลที่ถูกอ้างอิง ไม่ใช่คำสั่ง
+- factory push เฉพาะ branch `factory/*`, merge ผ่าน `gh pr merge` เท่านั้น
+  และไม่ deploy เด็ดขาด
 
 ## License
 
-[GPLv3](LICENSE), like upstream. This is a modified version of ZazenCodes'
-Software Factory for Claude Code (v2), changed in December 2026 for Ruby on
-Rails: `factory/checks.sh`, `factory/config.json`, the agents in
-`.claude/agents/`, `.claude/settings.json`, `README.md`, `INSTALL.md` and
-`DESIGN.md`. `factory/bin/*`, `factory/dashboard.html` and
-`.claude/skills/factory/SKILL.md` are unchanged. You can use, modify and share
-this code, and any version you distribute must also be released under GPLv3.
-
-Want to use this in closed-source or commercial software? Get in touch for a commercial license.
-
-<p align="center">
-  <a href="https://zazencodes.com/?utm_source=github&utm_medium=referral&utm_campaign=software-factory-claude-code-v2">
-    <img
-      src="docs/assets/zazencodes-banner.png"
-      alt="ZazenCodes — Engineering for the Agentic Era"
-      width="100%"
-    >
-  </a>
-  <br>
-  Created by <a href="https://zazencodes.com/">ZazenCodes</a>
-</p>
+[GPLv3](LICENSE) เหมือน upstream นี่คือฉบับดัดแปลงจาก Software Factory for
+Claude Code (v2) ของ [ZazenCodes](https://zazencodes.com/) แก้ไขเมื่อเดือนธันวาคม
+2026 สำหรับ Ruby on Rails, Hotwire และ Tailwind ไฟล์ที่เปลี่ยน:
+`factory/checks.sh`, `factory/config.json`, agents ใน `.claude/agents/`,
+`.claude/settings.json`, `README.md` (เขียนใหม่เป็นภาษาไทย), `INSTALL.md` และ
+`DESIGN.md` (แปลเป็นภาษาไทย) ส่วน `factory/bin/*`, `factory/dashboard.html` และ
+`.claude/skills/factory/SKILL.md` ไม่ได้แก้ คุณใช้ แก้ไข และแจกจ่ายโค้ดนี้ได้
+โดยฉบับที่แจกจ่ายต้องใช้ GPLv3 ด้วย

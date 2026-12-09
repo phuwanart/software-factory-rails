@@ -46,6 +46,11 @@ rewrites files, such as `--fix`.
   migration that can't roll back or locks a big table, `db/schema.rb` out of
   step with the migrations, and logic in views that belongs in a helper or
   model.
+- **Hotwire**: Turbo Frames and Streams before custom JavaScript. Stimulus
+  controllers are small, named `*_controller.js` so they are picked up, use
+  targets, values and actions rather than `querySelector` or inline `onclick`,
+  and undo in `disconnect()` what `connect()` set up. Turbo Stream targets
+  come from `dom_id`, not hand-built ids.
 - **Simplicity**: it is the smallest change that fully meets the spec, with no
   speculative options, fallbacks, hidden defaults or swallowed errors.
 - **Reuse**: it uses existing helpers, components and patterns instead of

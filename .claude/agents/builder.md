@@ -61,6 +61,13 @@ other jobs.
   only through a migration, run `bin/rails db:migrate` in the worktree, and
   commit the migration with the `db/schema.rb` it produced. Never edit a
   migration that is already on the base branch.
+- Hotwire: Turbo Frames and Streams before custom JavaScript; create Stimulus
+  controllers with `bin/rails g stimulus <name>`. A failed save renders with
+  `status: :unprocessable_entity`, a redirect after a DELETE uses
+  `status: :see_other`.
+- Tailwind: style with the theme's utilities and the existing partials. Write
+  class names out in full, never interpolated (`"bg-#{color}-500"`): Tailwind
+  only generates classes it finds as literal strings.
 - For a bug, first write a test that fails because of it and commit it, then
   fix the code without changing that test. When a test fails, fix the code,
   not the test.
@@ -83,7 +90,9 @@ command you ran and its result, or what the page showed.
   `--fix` over everything.
 - For criteria you can see on a page, start the dev server from AGENTS.md in the
   worktree on your port (`bin/rails server -p <port> -P tmp/pids/server-<port>.pid -d`,
-  so it doesn't clash with a reviewer's server in the same worktree), then look at the page with the `agent-browser` CLI (run
+  so it doesn't clash with a reviewer's server in the same worktree; with
+  tailwindcss-rails, run `bin/rails tailwindcss:build` first, or the page shows
+  unstyled), then look at the page with the `agent-browser` CLI (run
   `agent-browser skills get core` first to learn it). Pass
   `--session <job-id>-builder` on every `agent-browser` call, so other jobs
   never drive your browser. Close it with
