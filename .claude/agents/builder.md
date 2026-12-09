@@ -62,8 +62,9 @@ other jobs.
   commit the migration with the `db/schema.rb` it produced. Never edit a
   migration that is already on the base branch.
 - Hotwire: Turbo Frames and Streams before custom JavaScript; create Stimulus
-  controllers with `bin/rails g stimulus <name>`. A failed save renders with
-  `status: :unprocessable_entity`, a redirect after a DELETE uses
+  controllers with `bin/rails g stimulus <name>`. A failed save renders with status 422
+  (`:unprocessable_content`, or `:unprocessable_entity` on Rack before 3.1;
+  match the app), a redirect after a DELETE uses
   `status: :see_other`.
 - Tailwind: style with the theme's utilities and the existing partials. Write
   class names out in full, never interpolated (`"bg-#{color}-500"`): Tailwind

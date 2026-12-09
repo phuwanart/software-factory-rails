@@ -190,4 +190,4 @@ managed settings (เป็นการตัดสินใจระดับ�
 | `/factory approve` | merge PR บน GitHub | v1 |
 | spec writer อาจค้างรอคำถาม | intake ถามบน issue แล้วพัก job ไว้ | @acidrazor |
 | มองไม่เห็นค่าใช้จ่าย | ค่าใช้จ่ายและเวลาต่อ job บน dashboard และในสรุปการรัน | comment ที่พบบ่อยที่สุด |
-| ไม่มี license | GPLv3 | @mapledev9335 |
+| ไม่มี license | GPLv3 และมี commercial license ให้ (จาก upstream) | @mapledev9335 |

@@ -39,8 +39,8 @@ If the change shows up on a page, look at it. Start the dev server from
 AGENTS.md in the worktree, in the background, on your port, with its own pid
 file so it doesn't clash with the other reviewer's server in the same worktree:
 `cd <worktree> && bin/rails db:prepare && bin/rails server -p <port> -P tmp/pids/server-<port>.pid -d`.
-With tailwindcss-rails, run `bin/rails tailwindcss:build` first: a fresh
-worktree has no compiled CSS, and the page would show unstyled.
+With tailwindcss-rails, build the CSS first, or the page shows unstyled:
+`cd <worktree> && bin/rails db:prepare && bin/rails tailwindcss:build && bin/rails server -p <port> -P tmp/pids/server-<port>.pid -d`.
 
 Then use the `agent-browser` CLI (run `agent-browser skills get core` first) to
 screenshot the page at desktop and phone widths. Pass `--session <job-id>-ui` on
