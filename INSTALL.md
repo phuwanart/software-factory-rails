@@ -84,7 +84,7 @@ the reference, not the user's project.
 Rails 8 `config/ci.rb`: `bundle install` if needed, `bin/rubocop`,
 `bin/brakeman`, `bin/rails db:prepare` and `bin/rails test`. Match it to what
 the project's CI really runs: read `config/ci.rb`, `.github/workflows/*.yml`,
-`AGENTS.md`/`CLAUDE.md` and `Procfile.dev`. Typical changes:
+`CLAUDE.md`/`AGENTS.md` and `Procfile.dev`. Typical changes:
 
 - RSpec instead of Minitest: replace `bin/rails test` with
   `bundle exec rspec`.
@@ -159,8 +159,11 @@ replies:
 - Minitest or RSpec: the agents mention both. If the project uses one, you may
   drop the other from the checklists.
 
-**`AGENTS.md`** (or `CLAUDE.md`, whichever the project uses; create `AGENTS.md`
-if neither exists). Every agent reads it. Make sure it says:
+**`CLAUDE.md`**. Claude Code loads it into every session and agent; it doesn't
+load `AGENTS.md`. Create `CLAUDE.md` if it doesn't exist. If the project keeps
+its instructions in `AGENTS.md`, leave that file where it is and make
+`CLAUDE.md` import it with a line reading `@AGENTS.md`, then add what follows
+to whichever of the two holds the rest. Make sure it says:
 
 - how to set up a fresh checkout: `bin/setup --skip-server` (or `bundle
   install` and `bin/rails db:prepare`), plus any env files or keys to copy;

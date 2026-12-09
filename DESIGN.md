@@ -171,7 +171,7 @@ factory ทำงานแบบนั้นอยู่แล้ว ตาร�
 | สำหรับ bug ให้ commit test ที่ fail ก่อน แล้วแก้โดยไม่แตะ test นั้น แก้โค้ด ไม่ใช่แก้ test | กฎของ builder และ reviewer-code fail test ที่ถูกทำให้อ่อนลงหรือเขียนเป็นกรณีพิเศษ |
 | รีวิวหา bug, ความปลอดภัย และความตรงกับ spec เก็บ finding ที่ block ไว้สำหรับของที่พังจริง จำกัด nit | reviewer-code, -security, -ux, -ui; `CHANGES` เฉพาะปัญหาจริง เรื่องรสนิยมไปอยู่ใต้ Notes |
 | ไม่ให้ agents เข้าถึง secrets | `.claude/settings.json` ห้าม Read tool เปิด `master.key`, `config/credentials/*.key` และไฟล์ `.env` แต่ Bash ยังอ่านได้: เป็นรั้วกั้น ไม่ใช่ sandbox |
-| `CLAUDE.md`/`AGENTS.md` สั้น ๆ ที่มีคำสั่ง build, test, lint ผลลัพธ์ที่ปกติ และกฎว่าเสร็จคืออะไร เพิ่มข้อแก้เมื่อ Claude ทำผิดซ้ำ | หัวข้อ `AGENTS.md` ใน INSTALL.md |
+| `CLAUDE.md`/`AGENTS.md` สั้น ๆ ที่มีคำสั่ง build, test, lint ผลลัพธ์ที่ปกติ และกฎว่าเสร็จคืออะไร เพิ่มข้อแก้เมื่อ Claude ทำผิดซ้ำ | หัวข้อ `CLAUDE.md` ใน INSTALL.md |
 | วัด first-pass merge rate, จำนวนรอบที่แก้, เวลาที่แต่ละ gate | รอบ ผล gate และ review ค่าใช้จ่ายและเวลาของแต่ละ job อยู่บน dashboard และใน `factory/bin/job summary` |
 
 ที่ตั้งใจไม่ทำ: deploy gates และระดับ monitoring ของ production (factory ไม่ deploy),
