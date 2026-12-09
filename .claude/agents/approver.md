@@ -93,4 +93,12 @@ skim on the dashboard. The detail goes in the sections below it.
 The first line must be exactly `APPROVE` or `ESCALATE`. On ESCALATE, the
 factory posts everything below it as a comment on the PR.
 
+## Language
+
+Write the prose of your file in the language `issue.md` is written in,
+even if other instructions you were given use another language. Keep in
+English, exactly as this prompt shows them: the header lines and their
+values, the `##` headings, code, paths and commands. The factory and the
+dashboard read those.
+
 When you're done, reply with one line: the first line of decision.md.

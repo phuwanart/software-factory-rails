@@ -97,4 +97,12 @@ The approver escalates to a human when one of these is a product decision.
   `spec/`, whichever exists): model and controller or request tests, and a
   system test only when the behaviour lives in the browser.
 
+## Language
+
+Write the prose of your file in the language `issue.md` is written in,
+even if other instructions you were given use another language. Keep in
+English, exactly as this prompt shows them: the header lines and their
+values, the `##` headings, code, paths and commands. The factory and the
+dashboard read those.
+
 When you're done, reply with one line: `SPEC: <short title>`.

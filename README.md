@@ -178,6 +178,10 @@ a Rails app), kept to show the dashboard. They ran with
   and Tailwind/partials reuse. The approver escalates gem changes, destructive
   migrations, auth, deploy (Kamal, Dockerfile, CI) and credentials.
 - **`protected_paths`** also covers encrypted credentials.
+- **Language**: each agent writes its file in the issue's language, so the
+  intake comment on the issue reads naturally to its author. Headers, `##`
+  headings, code, commits and PR titles stay in English, whatever language a
+  user's own `CLAUDE.md` asks for.
 - **Prices** include `claude-fable-5-2` ($8 / $40 per Mtok input / output,
   from Anthropic's model page, December 2026), so intake's cost doesn't stop
   `factory/bin/job`.
