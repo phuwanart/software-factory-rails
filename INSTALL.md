@@ -75,8 +75,8 @@ opening `config/master.key`, `config/credentials/*.key` and `.env` files, in
 the main checkout and in every worktree. They don't stop an agent with Bash
 from running `cat`: a guardrail, not a sandbox.
 
-Don't copy `README.md`, `DESIGN.md`, `INSTALL.md`, `LICENSE`, `examples/` or
-`docs/`. They describe the reference, not the user's project.
+Don't copy `README.md`, `DESIGN.md`, `INSTALL.md` or `LICENSE`. They describe
+the reference, not the user's project.
 
 ## 2. Adapt
 

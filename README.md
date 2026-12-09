@@ -119,7 +119,7 @@ Claude Code ถ้าใช้แบบ subscription ตัวเลขนี้
   Rails 8: `bundle install` เมื่อจำเป็น, `bin/rubocop`, `bin/brakeman`,
   `bin/rails db:prepare`, `bin/rails test` ส่วน audit ของ gem และ importmap
   ปล่อยให้ CI ทำ เพราะ advisory ใหม่ตัวเดียวจะทำให้ทุก job fail โดยไม่เกี่ยวกับ branch
-  upstream ทดสอบผ่าน `factory/bin/gate` บนแอป `rails new` (Rails 8.1) ที่มี
+  ฉบับ Rails นี้ทดสอบผ่าน `factory/bin/gate` บนแอป `rails new` (Rails 8.1) ที่มี
   scaffold, seeds และ migration ใหม่ จาก worktree ใหม่: PASS โดยรัน tests,
   ไม่โหลด seeds, apply migration และไม่ทิ้งไฟล์ค้าง; FAIL เมื่อเจอ RuboCop offence
   และเมื่อแก้ protected path
@@ -135,7 +135,7 @@ Claude Code ถ้าใช้แบบ subscription ตัวเลขนี้
   migration ที่ทำลายข้อมูล, auth, deploy (Kamal, Dockerfile, CI) และ credentials
 - **Hotwire และ Tailwind**: builder และ reviewers ใช้ Turbo Frames/Streams ก่อน
   JavaScript เอง, สร้าง Stimulus ด้วย `bin/rails g stimulus`, ตรวจ
-  `status: :unprocessable_entity` และ `:see_other` ใน Turbo flow, ตรวจว่า
+  status 422 และ `:see_other` ใน Turbo flow, ตรวจว่า
   Turbo Stream broadcast ไม่หลุดไปถึงผู้ใช้อื่น, ใช้ utility จาก theme ของ Tailwind
   แทน arbitrary values และไม่ต่อ class name ด้วย interpolation (Tailwind จะไม่
   generate class นั้น) และสั่ง `bin/rails tailwindcss:build` ก่อนดูหน้าเว็บใน
