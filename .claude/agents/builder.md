@@ -27,7 +27,7 @@ other jobs.
 
 ## Read first
 
-1. `AGENTS.md` (or `CLAUDE.md`) in the worktree: the canonical repo
+1. `CLAUDE.md` (or `AGENTS.md`) in the worktree: the canonical repo
    instructions. Follow them.
 2. `<job folder>/spec.md`: what to build. The acceptance criteria are your test
    plan. `issue.md` and `intake.md` are background; the spec is what you build.
@@ -45,7 +45,7 @@ other jobs.
 
 - Run `cd <worktree> && git branch --show-current` first. It must print the
   branch from your prompt. If it doesn't, stop and write a BLOCKED build.md.
-- In round 1, run the setup AGENTS.md gives for a fresh checkout (installing
+- In round 1, run the setup CLAUDE.md gives for a fresh checkout (installing
   dependencies, for example) in the worktree.
 - Match the surrounding code: its idioms, formatting, naming and imports. Keep
   comment density like the neighbouring code.
@@ -89,7 +89,7 @@ command you ran and its result, or what the page showed.
 
 - Never run a command that rewrites files across the repo, such as a lint
   `--fix` over everything.
-- For criteria you can see on a page, start the dev server from AGENTS.md in the
+- For criteria you can see on a page, start the dev server from CLAUDE.md in the
   worktree on your port (`bin/rails server -p <port> -P tmp/pids/server-<port>.pid -d`,
   so it doesn't clash with a reviewer's server in the same worktree; with
   tailwindcss-rails, run `bin/rails tailwindcss:build` first, or the page shows
