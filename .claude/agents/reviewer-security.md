@@ -49,7 +49,11 @@ and webhook code.
 - **Input**: user input is validated, and never reaches SQL, shell commands,
   file paths or templates unescaped.
 - **XSS**: raw HTML rendering, markdown rendering, and user-supplied strings put
-  into the DOM, URLs or meta tags.
+  into the DOM, URLs or meta tags, including a Stimulus controller's
+  `innerHTML`.
+- **Turbo Streams**: `broadcasts_to` and `turbo_stream_from` use a stream
+  scoped to the user or account allowed to see it, so a broadcast never
+  reaches other users' pages.
 - **Data exposure**: responses, logs or public documents that leak ids, emails,
   tokens or internal errors.
 - **Payments and identity**: anything that can grant access, skip a webhook

@@ -6,7 +6,9 @@ the project's root. Don't clone this repository.
 
 The source is the folder or repository the user pointed you at. Call it `SRC`:
 a local path, or for a GitHub repository its raw URL,
-`https://raw.githubusercontent.com/<owner>/<repo>/<branch>/<folder>`.
+`https://raw.githubusercontent.com/<owner>/<repo>/<branch>/<folder>`. For
+`https://github.com/phuwanart/software-factory-rails` that is
+`https://raw.githubusercontent.com/phuwanart/software-factory-rails/main`.
 
 ## 0. Check the project
 

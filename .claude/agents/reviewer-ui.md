@@ -39,6 +39,8 @@ If the change shows up on a page, look at it. Start the dev server from
 AGENTS.md in the worktree, in the background, on your port, with its own pid
 file so it doesn't clash with the other reviewer's server in the same worktree:
 `cd <worktree> && bin/rails db:prepare && bin/rails server -p <port> -P tmp/pids/server-<port>.pid -d`.
+With tailwindcss-rails, run `bin/rails tailwindcss:build` first: a fresh
+worktree has no compiled CSS, and the page would show unstyled.
 
 Then use the `agent-browser` CLI (run `agent-browser skills get core` first) to
 screenshot the page at desktop and phone widths. Pass `--session <job-id>-ui` on
@@ -56,6 +58,13 @@ never kill by process name.
 - It uses the existing styling system and classes. Flag new one-off CSS,
   inline `style=` attributes or hard-coded colours where a theme value exists,
   and markup copied where a shared partial or view component exists.
+- Tailwind: utilities from the theme, not arbitrary values (`bg-[#3b82f6]`,
+  `p-[13px]`) where a token exists, and no new `@apply` or hand-written CSS for
+  what utilities already do. Class names are written out in full: Tailwind
+  only generates classes it finds as literal strings, so `"bg-#{color}-500"`
+  renders unstyled. Responsive (`sm:`, `md:`) and `dark:` variants follow the
+  neighbouring views, and interactive elements have `hover:` and
+  `focus-visible:` states like the rest of the app.
 - Alignment, spacing rhythm and hierarchy hold up, and nothing overflows at
   phone width.
 - Text contrast is readable.
