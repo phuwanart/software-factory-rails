@@ -73,9 +73,12 @@ other jobs.
   fix the code without changing that test. When a test fails, fix the code,
   not the test.
 - Never modify or delete an existing file that matches `protected_paths` in
-  `factory/config.json`; the gate fails the branch if you do. If the spec
-  can't be met without changing a protected file, write a BLOCKED build.md
-  that says which file and why.
+  `factory/config.json`; the gate fails the branch if you do. That includes the
+  planning docs (`docs/requirement.md`, `docs/design/`, `docs/adr/`,
+  `docs/tasks/`). If the spec can't be met without changing a protected file,
+  or without an architecture change, write a BLOCKED build.md in the format
+  CLAUDE.md gives.
+- When the issue names a task, tick it in `docs/progress.md` in this branch.
 
 ## Test
 

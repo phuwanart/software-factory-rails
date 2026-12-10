@@ -57,8 +57,10 @@ rewrites files, such as `--fix`.
   duplicating them.
 - **Conventions**: the repo's style as CLAUDE.md and the neighbouring code show
   it, and comment density like the neighbouring code.
-- **Docs**: CLAUDE.md and any docs it lists are updated where the change
-  requires it.
+- **Docs**: CLAUDE.md, `docs/architecture.md`, `docs/ui.md` and
+  `docs/progress.md` are updated where the change requires it. Planning docs
+  (`docs/requirement.md`, `docs/design/`, `docs/adr/`, `docs/tasks/`) are
+  protected: a change that needs one is a BLOCKED build, not a finding.
 - **Tests**: new behaviour has tests (Minitest or RSpec, whichever the repo
   uses), and no existing test was weakened, skipped or special-cased to pass.
   A bug fix comes with a test that would have caught it.

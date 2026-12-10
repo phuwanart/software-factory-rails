@@ -21,7 +21,11 @@
     "factory/checks.sh",
     "factory/config.json",
     "config/credentials.yml.enc",
-    "config/credentials/*.yml.enc"
+    "config/credentials/*.yml.enc",
+    "docs/requirement.md",
+    "docs/design/*",
+    "docs/adr/*",
+    "docs/tasks/*"
   ],
   "ports": { "base": 5100, "step": 10 },
   "prices_usd_per_mtok": {
