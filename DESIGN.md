@@ -2,7 +2,7 @@
 
 factory ทำงานอย่างไร และทำไมถึงออกแบบแบบนี้ ทุกอย่างก่อนหัวข้อ [Rails](#rails)
 คือการออกแบบ v2 ของ upstream (ZazenCodes) ซึ่งใช้ได้เหมือนเดิมในฉบับนี้ โค้ดมีขนาดเล็ก
-อ่านจบได้ในรอบเดียว: skill หนึ่งตัว, agents แปดตัว, scripts สามตัว และไฟล์ config หนึ่งไฟล์
+อ่านจบได้ในรอบเดียว: skill หนึ่งตัว, agents แปดตัว, scripts สี่ตัว, ไฟล์ config หนึ่งไฟล์ และ templates ของ docs
 
 ## แนวคิด
 
@@ -126,8 +126,8 @@ token ของ orchestrator เองไม่ถูกนับเข้า jo
 
 ## Rails
 
-spine (`factory/bin/*`), orchestrator skill และ dashboard เป็นของ upstream
-ทุก byte ดังนั้น job เคลื่อน merge และแสดงผลเหมือน v2 ทุกอย่าง มีแค่ชั้นที่เฉพาะกับ
+spine (`factory/bin/job`, `route`), orchestrator skill และ dashboard เป็นของ upstream
+ทุก byte (`gate` แก้ข้อความบรรทัดเดียวให้ใช้ `base_branch`) ดังนั้น job เคลื่อน merge และแสดงผลเหมือน v2 ทุกอย่าง มีแค่ชั้นที่เฉพาะกับ
 repo ที่เปลี่ยน:
 
 - **Gate** รันขั้นตอน CI ของ Rails ที่ผลขึ้นกับ branch อย่างเดียว: RuboCop,
@@ -152,6 +152,40 @@ repo ที่เปลี่ยน:
   ข้อมูล, การเปลี่ยน gem, authentication และ authorization, deploy config (Kamal,
   Dockerfile, CI), credentials, mail และ recurring jobs encrypted credentials
   เป็น protected paths: ไม่มี job ไหนควรแก้มัน
+
+## Docs
+
+ระบบ docs มาจากโปรเจกต์ที่ใช้ workflow แบบ docs-first ร่วมกับ factory จนได้ผลแล้ว
+factory เดิมตัดสินว่าผลิตภัณฑ์ควรทำอะไรจากตัว issue อย่างเดียว ระบบ docs ย้ายการตัดสินใจนั้นมาไว้
+กับคนตอนวางแผน และให้ job build จากแผนที่เขียนไว้
+
+**docs เป็น source of truth** requirement, design, milestones และ tasks อยู่ใน
+`docs/` ใน version control แต่ละ agent อ่านเฉพาะส่วนที่ตารางใน CLAUDE.md บอก
+intake ใช้ task entry เป็น scope ส่วน spec-writer แปลง Requirements, Completion
+condition และ Tests ของ entry เป็น acceptance criteria job จึงแทบไม่ต้องเดา
+
+**planning docs ป้องกันด้วย gate** แทนที่จะเชื่อคำสั่งใน prompt อย่างเดียว
+`protected_paths` ทำให้ gate fail ทุก branch ที่แก้มัน งานที่ต้องเปลี่ยน design จึงหยุดเป็น
+BLOCKED และไปถึงคนพร้อมทางเลือก ช้ากว่าให้ job แก้เอง แต่ design ยังผ่านตาคนเสมอ
+
+**ร่าง docs จากโค้ดจริงตอนติดตั้ง** template ว่างไม่มีประโยชน์จนกว่าจะมีคนมาเติม และ
+agents จะอ่าน docs ว่างแล้วไม่รู้อะไรเลย installer จึงร่างจากโค้ดและ tests และห้ามเขียน
+พฤติกรรมที่ไม่เห็นในโค้ด requirement ที่มีอยู่ก่อนติด `M0` ส่วนที่ต้องเติมใน template
+เขียนเป็น `<fill: ...>` ทั้งหมด จึงเช็กได้ด้วย grep เดียวว่าไม่มีอะไรค้าง
+
+**git flow เป็นทางเลือก** โปรเจกต์ต้นแบบใช้ git flow เต็มรูปแบบ แต่การบังคับจะเปลี่ยน default
+branch และ release flow ของทุก repo ที่ติดตั้ง agents อ่าน `base_branch` จาก config
+อยู่แล้ว ทั้งสองแบบจึงใช้ agents ชุดเดียวกัน ต่างกันแค่ config, conventions, CLAUDE.md
+และ default branch บน GitHub
+
+**ไม่เขียนเลข issue กลับลง docs** task id ใน title ของ issue (`M<n>-T<k>: ...`)
+เป็นตัวเชื่อมอยู่แล้ว การเขียนเลขกลับลง task file ซึ่งเป็น planning doc จะต้องเปิด PR
+รอบสองทุก milestone `factory/bin/issues` จึงหา issue เดิมจาก title แทน และอ่าน task
+file จาก `origin/<base_branch>` เพื่อไม่ให้ factory หยิบ issue ก่อนแผน merge
+
+**บรรทัดว่างคั่นใน `progress.md`** builder ติ๊ก task ของตัวเองใน branch ของ job ถ้า
+job ที่รันขนานกันแก้บรรทัดที่ติดกัน git จะ conflict ตอน merge แล้ว job ไป needs-human
+แต่ถ้ามีบรรทัดว่างคั่น git merge ได้เอง
 
 ## AI-native SDLC playbook
 
