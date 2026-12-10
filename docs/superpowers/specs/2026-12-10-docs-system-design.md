@@ -170,3 +170,5 @@ issues <milestone> [--dry-run]     e.g. issues M4
 - ถ้อยคำในแต่ละ template และ INSTALL.md
 - รายละเอียด parser (regex หัวข้อ, ขอบเขต entry ถึงหัวข้อ `##` ถัดไป)
 - การจัดหมวดหมู่ feature area ตอนร่าง design
+
+> อัปเดตหลัง dry run รอบสอง: ถ้าใช้ git flow, installer ย้ายไป `develop` ใน step 0 (ใช้ `develop` เดิมถ้ามี) และ commit การติดตั้งบน `develop`; `main` ได้การติดตั้งพร้อม release ถัดไป; `VERSION` ใช้เลขจาก tag `v*` ล่าสุดถ้ามี
