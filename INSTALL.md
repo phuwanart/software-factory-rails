@@ -52,11 +52,15 @@ Then ask the user, in one question dialog, before you copy anything:
 With git flow, move to `develop` now, before you copy anything: everything
 that follows, the drafted docs and the install commit, happens there, and
 `main` gets the install with the next release. If a `develop` branch already
-exists (`git branch -a --list '*develop'`), the repo already uses it and its
-code is the newest: `git switch develop` (after `git pull` if it tracks
-`origin/develop`). Otherwise `git switch -c develop` from the default branch;
-if the user is on another branch, ask first, since `develop` would carry that
-branch's unmerged work. This is the one branch you create or check out.
+exists (`git fetch origin`, then `git rev-parse --verify --quiet develop` or
+`origin/develop`), the repo already uses it: `git switch develop`, and
+`git pull` if `git rev-parse --abbrev-ref 'develop@{upstream}'` succeeds. If
+`git merge-base --is-ancestor <default branch> develop` fails, the default
+branch has commits `develop` lacks (a hotfix not merged back): tell the user
+and ask before going on. Otherwise `git switch -c develop` from the default
+branch; if the user is on another branch, ask first, since `develop` would
+carry that branch's unmerged work. This is the one branch you create or check
+out. On `develop`, run the test and file-clash checks above again.
 
 ## 1. Copy
 
@@ -219,8 +223,8 @@ replies:
   the paths when they exist (`app/models/subscription.rb`). If the app has
   none yet, write the ones its first features would add, as the user's
   answer from step 0 suggests.
-- `intake.md`: the line at the end of **Decide** that says INSTALL.md replaces
-  it, with what the project is for (the
+- `intake.md`: the paragraph at the end of **Decide** that says INSTALL.md
+  replaces it, replaced whole with what the project is for (the
   user's answer from step 0), so intake can tell what belongs.
 - Minitest or RSpec: the agents mention both. If the project uses one, you may
   drop the other from the checklists.
@@ -259,7 +263,8 @@ Replace every `<fill: ...>` with what it asks for; other `<...>` (such as
 
 - set `base_branch` to `develop` in `factory/config.json` (above);
 - create `VERSION` containing the latest `vX.Y.Z` tag's number
-  (`git tag --list 'v*' --sort=-v:refname | head -1`), or `0.1.0` if there is
+  (`git tag --list 'v*' --merged HEAD --sort=-v:refname | head -1`), or
+  `0.1.0` if there is
   none, and a `CHANGELOG.md` that starts with `# Changelog` and
   `## [Unreleased]`; keep either file if it already exists;
 - add `develop` to the `push: branches:` list of each
@@ -405,9 +410,9 @@ gh label create factory:needs-human --color D93F0B --description "The factory ne
    `python3 -m json.tool .claude/settings.json` succeed, and
    `grep -rn "INSTALL.md" .claude/agents factory/checks.sh` prints nothing:
    you replaced every line that says INSTALL.md fills it in.
-5. `git check-ignore factory/jobs/x .worktrees/x` prints both paths, and
-   `git status --porcelain --untracked-files=all` lists every file from step 1
-   (the skill, the agents, `factory/` and `docs/`) as committable.
+5. `git check-ignore factory/jobs/x .worktrees/x` prints both paths, and the
+   install commit from check 1 holds every file from step 1 (the skill, the
+   agents, `factory/` and `docs/`): `git show --stat --format= HEAD`.
 6. Every template from step 1 exists under `docs/`, and
    `grep -rn '<fill' docs CLAUDE.md AGENTS.md 2>/dev/null` and `grep -rn 'git flow -->\|trunk -->' docs`
    print nothing (go by the output, not the exit code): no placeholder or
