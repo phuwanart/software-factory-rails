@@ -223,7 +223,8 @@ Replace every `<fill: ...>` with what it asks for; other `<...>` (such as
   classes the tests depend on. List each file in `design/README.md`.
 - `conventions.md`: the real linter and test framework. Keep the
   `<!-- git flow -->` block or the `<!-- trunk -->` block to match the user's
-  answer, delete the other, and delete the marker lines. Do the same in
+  answer and delete the other, then delete all four marker lines (the
+  opening `<!-- ... -->` and closing `<!-- /... -->` of both). Do the same in
   `adr/0001-docs-drive-the-factory.md`, and set its date to today.
 - `milestones.md`, `progress.md`, `learnings.md`, `tasks/_template.md`,
   `adr/0000-template.md`: leave as they are; the first milestone fills them.
@@ -259,9 +260,8 @@ to whichever of the two holds the rest. Make sure it says:
   healthy output looks like (`no offenses detected`, `0 failures, 0 errors`,
   `No warnings found`), and the rule "Run them before you report a task done.
   If a test fails, fix the code, not the test."
-- the project's conventions agents keep getting wrong. Keep the whole file
-  under a page; when an agent makes the same mistake twice, add the correction
-  here.
+- the project's conventions agents keep getting wrong. Keep these short;
+  when an agent makes the same mistake twice, add the correction here.
 
 Add a **Docs** section and a **Workflow rules** section:
 
@@ -296,7 +296,7 @@ Docs in `docs/` are the source of truth, not chat history.
 - Follow `docs/conventions.md`; its hard rules, in short:
   - Every requirement and acceptance criterion gets a test; browser-only checks are done by hand and written down. Never weaken an assertion to pass.
   - <fill: the branch rule: with git flow "Commit only on `feature/`, `factory/`, `release/` or `hotfix/` branches; branch from up-to-date `origin/develop`, merge `--no-ff`, never merge red."; without it "Commit only on `feature/` or `factory/` branches; branch from up-to-date `origin/<base>`, never merge red.">
-  - Ask before pushing, merging into the base branch (and `main` with git flow), tagging, deleting a branch, or any force push or rebase of a shared branch. `/factory run` is that permission for its own job branches and merges into the base branch.
+  - Ask before pushing, merging into a shared branch, tagging, deleting a branch, or any force push or rebase of a shared branch. `/factory run` is that permission for its own job branches and merges into the base branch.
 - Done = completion condition met, its tests added, all of `factory/checks.sh` passing, no file on the task's no-change list touched.
   Report each check with the command and its output as passed / failed / not run — never "passed" for "not run".
 - At Done: tick the task in `docs/progress.md` in the same branch, and update `docs/architecture.md` or `docs/ui.md` where the change made them wrong.
@@ -378,6 +378,7 @@ gh label create factory:needs-human --color D93F0B --description "The factory ne
 
 Stay on the branch the user is on: don't create or check out another branch.
 Commit the install there with a one-line message and show the user the diff.
+This commit is the one exception to the branch rule it adds to CLAUDE.md.
 Ask before pushing: the factory branches every job from `origin/<base_branch>`,
 so the install must be on that branch there before the first run.
 
