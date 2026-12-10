@@ -1,6 +1,6 @@
 # ADR-0001: Docs drive the factory
 
-- Date: <YYYY-MM-DD>
+- Date: <fill: YYYY-MM-DD>
 - Status: accepted
 
 ## Context
@@ -18,7 +18,7 @@ The software factory builds GitHub issues into pull requests. Without a written 
 - Full git flow: the factory's base branch is `develop` (also GitHub's default branch, so a merged PR closes its issue); `main` holds tagged releases only. The factory may merge its approved PRs into `develop` without asking.
 <!-- /git flow -->
 <!-- trunk -->
-- The factory's base branch is `<base>`, the default branch. The factory may merge its approved PRs into it without asking.
+- The factory's base branch is `<fill: base branch>`, the default branch. The factory may merge its approved PRs into it without asking.
 <!-- /trunk -->
 - Tests: every requirement and acceptance criterion gets an automated test; browser-only criteria are checked by hand and written down.
 

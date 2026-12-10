@@ -35,7 +35,19 @@ Warn the user, but go on, if this one fails:
   `curl` and the rendered HTML: no screenshots, no phone-width check. Mention
   it again in your report.
 - None of the files in step 1 already exist. If one does, show the user the
-  clash and ask before overwriting.
+  clash and ask before overwriting. An existing `docs/` folder is fine: the
+  docs files go in beside what's there. For each one whose name is already
+  taken, ask whether to overwrite it or merge its content into the existing
+  file. If the user won't let the factory use `docs/` at all, stop: the agents
+  read their plan from there.
+
+Then ask the user, in one question dialog, before you copy anything:
+
+- **Git flow?** Yes: `develop` becomes the factory's base and GitHub's default
+  branch, `main` holds only tagged releases, and the repo gets `VERSION` and
+  `CHANGELOG.md`. No: the factory keeps working on the default branch.
+- **What is the app for?** One sentence on what it does and who uses it. It
+  goes into `docs/requirement.md` and `intake.md`.
 
 ## 1. Copy
 
@@ -57,7 +69,29 @@ factory/checks.sh
 factory/bin/job
 factory/bin/gate
 factory/bin/route
+factory/bin/issues
 factory/dashboard.html
+```
+
+Copy the docs templates from `templates/docs/` in the source to `docs/` in the
+project (`templates/docs/requirement.md` becomes `docs/requirement.md`, and so
+on). Step 2 fills them in:
+
+```
+templates/docs/requirement.md
+templates/docs/tech-stack.md
+templates/docs/architecture.md
+templates/docs/conventions.md
+templates/docs/ui.md
+templates/docs/milestones.md
+templates/docs/progress.md
+templates/docs/learnings.md
+templates/docs/design/README.md
+templates/docs/tasks/_template.md
+templates/docs/adr/0000-template.md
+templates/docs/adr/0001-docs-drive-the-factory.md
+templates/docs/archive/.gitkeep
+templates/docs/sessions/.gitkeep
 ```
 
 ```bash
@@ -66,7 +100,12 @@ for f in <the paths above>; do
   mkdir -p "$(dirname "$f")"
   case "$SRC" in http*) curl -fsSL "$SRC/$f" -o "$f" ;; *) cp "$SRC/$f" "$f" ;; esac
 done
-chmod +x factory/checks.sh factory/bin/job factory/bin/gate factory/bin/route
+for t in <the templates above>; do
+  f="docs/${t#templates/docs/}"
+  mkdir -p "$(dirname "$f")"
+  case "$SRC" in http*) curl -fsSL "$SRC/$t" -o "$f" ;; *) cp "$SRC/$t" "$f" ;; esac
+done
+chmod +x factory/checks.sh factory/bin/job factory/bin/gate factory/bin/route factory/bin/issues
 ```
 
 If the project already has `.claude/settings.json`, merge the `permissions.deny`
@@ -75,7 +114,8 @@ opening `config/master.key`, `config/credentials/*.key` and `.env` files, in
 the main checkout and in every worktree. They don't stop an agent with Bash
 from running `cat`: a guardrail, not a sandbox.
 
-Don't copy `README.md`, `DESIGN.md`, `INSTALL.md` or `LICENSE`. They describe
+Don't copy `README.md`, `DESIGN.md`, `INSTALL.md`, `LICENSE`, `test/` or
+`docs/superpowers/`. They describe
 the reference, not the user's project.
 
 ## 2. Adapt
@@ -124,10 +164,12 @@ commit a key.
 
 **`factory/config.json`.**
 
-- `base_branch`: the default branch.
+- `base_branch`: the default branch, or `develop` with git flow.
 - `merge_method`: `merge`, `squash` or `rebase`, one the repo allows
   (`gh api repos/{owner}/{repo} --jq '{allow_merge_commit, allow_squash_merge, allow_rebase_merge}'`).
-- `protected_paths`: keep the two factory entries and don't add the project's
+- `protected_paths`: keep the factory, credentials and planning-doc entries
+  (`docs/requirement.md`, `docs/design/*`, `docs/adr/*`, `docs/tasks/*`: a job
+  that needs one changed stops BLOCKED for a human) and don't add the project's
   tests. Features legitimately change existing tests (a new required field
   changes every fixture), and a protected test blocks the job with no way
   through. The code reviewer catches weakened or special-cased tests instead.
@@ -154,10 +196,49 @@ replies:
   admin).
 - `approver.md`: what a human must always see in this project, in place of the
   line that says INSTALL.md adds it.
-- `intake.md`: the line under **Decide** saying what the project is for, so
-  intake can tell what belongs.
+- `intake.md`: the line under **Decide** saying what the project is for (the
+  user's answer from step 0), so intake can tell what belongs.
 - Minitest or RSpec: the agents mention both. If the project uses one, you may
   drop the other from the checklists.
+
+**Docs.** Fill in the templates you copied to `docs/` from what the code and
+tests really do. Never write down behaviour you didn't see in the code or a
+test; what you're unsure of goes under `Open:` in `docs/requirement.md`.
+Replace every `<fill: ...>` with what it asks for; other `<...>` (such as
+`<slug>`, `<job-id>`, `M<n>`) are part of the rules and stay.
+
+- `requirement.md`: the Vision is the user's answer from step 0. Add one
+  `R-<n>` per behaviour a user can see that the code or tests show (routes,
+  controllers, views, model validations, system tests), grouped under `###`
+  headings by feature area, each tagged `(milestone: M0)`: it existed before
+  the factory.
+- `tech-stack.md`: from `Gemfile`, `Gemfile.lock`, `.ruby-version`,
+  `config/importmap.rb` or `package.json`, `config/deploy.yml`.
+- `architecture.md`: from `config/routes.rb`, the controllers' response
+  formats and statuses, `db/schema.rb`, and how auth scopes queries.
+- `ui.md`: the real styles, palette, buttons, layout and forms, from the
+  views, layouts and stylesheets or Tailwind classes.
+- `design/<area>.md`: one file per feature area (usually a main resource):
+  its table, its screens, its rules with their `R-<n>`, and the DOM ids and
+  classes the tests depend on. List each file in `design/README.md`.
+- `conventions.md`: the real linter and test framework. Keep the
+  `<!-- git flow -->` block or the `<!-- trunk -->` block to match the user's
+  answer, delete the other, and delete the marker lines. Do the same in
+  `adr/0001-docs-drive-the-factory.md`, and set its date to today.
+- `milestones.md`, `progress.md`, `learnings.md`, `tasks/_template.md`,
+  `adr/0000-template.md`: leave as they are; the first milestone fills them.
+- A freshly generated app with no features yet: `requirement.md` has only the
+  Vision and `design/README.md` an empty table.
+
+**Git flow.** Only if the user said yes in step 0:
+
+- set `base_branch` to `develop` in `factory/config.json` (above);
+- create `VERSION` containing `0.1.0` and a `CHANGELOG.md` that starts with
+  `# Changelog` and `## [Unreleased]`;
+- add `develop` to the `push: branches:` list of each
+  `.github/workflows/*.yml` that has one, so CI runs on it;
+- step 4 creates `develop` and makes it GitHub's default branch, so a merged
+  factory PR closes its issue.
 
 **`CLAUDE.md`**. Claude Code loads it into every session and agent; it doesn't
 load `AGENTS.md`. Create `CLAUDE.md` if it doesn't exist. If the project keeps
@@ -182,13 +263,61 @@ to whichever of the two holds the rest. Make sure it says:
   under a page; when an agent makes the same mistake twice, add the correction
   here.
 
+Add a **Docs** section and a **Workflow rules** section:
+
+```markdown
+## Docs
+
+Docs in `docs/` are the source of truth, not chat history.
+
+| Doc | Read it when |
+|---|---|
+| `docs/requirement.md` | You need to know what the product does, or whether a feature fits (undecided items under `Open:`) |
+| `docs/tech-stack.md` | You pick a library or touch versions |
+| `docs/architecture.md` | You add a route, a table, a controller or a concern |
+| `docs/conventions.md` | You write code, tests or a commit |
+| `docs/ui.md` | You change anything visual |
+| `docs/design/` (index in `README.md`) | You build in a feature area: the design file and section your task names |
+| `docs/tasks/<milestone>.md` | You start a task |
+| `docs/learnings.md` | You start a task |
+| `docs/adr/` | You make or question a significant decision |
+| `docs/milestones.md`, `docs/progress.md` | You plan, or tick a finished task |
+| `docs/sessions/` | You resume a task stopped mid-way |
+| `docs/archive/` | Never for a task: closed milestones, history only |
+
+## Workflow rules
+
+- An ambiguous requirement gets options and a question, never a guess; record undecided items under `Open:`. In the factory, intake asks through NEEDS-INFO and later steps record their calls under Assumptions.
+- One task per session or factory job. Read only CLAUDE.md, the docs the table names for the work, the task entry, the design file and section it names, and `docs/learnings.md`.
+- Planning docs (`docs/requirement.md`, `docs/design/`, `docs/adr/`, `docs/tasks/`) change only while planning, with a human. While implementing, a task that needs one changed, or an architecture change, stops:
+  BLOCKED — Task: <id> | Problem | Affects: design/<file>.md -> <section> | Options | No architecture changes have been made.
+  A factory builder writes that as `STATUS: BLOCKED` with a `## Blocked` section in `build.md`.
+- When something breaks, name the wrong layer (requirement / design / task / code) before fixing.
+- Follow `docs/conventions.md`; its hard rules, in short:
+  - Every requirement and acceptance criterion gets a test; browser-only checks are done by hand and written down. Never weaken an assertion to pass.
+  - <fill: the branch rule: with git flow "Commit only on `feature/`, `factory/`, `release/` or `hotfix/` branches; branch from up-to-date `origin/develop`, merge `--no-ff`, never merge red."; without it "Commit only on `feature/` or `factory/` branches; branch from up-to-date `origin/<base>`, never merge red.">
+  - Ask before pushing, merging into the base branch (and `main` with git flow), tagging, deleting a branch, or any force push or rebase of a shared branch. `/factory run` is that permission for its own job branches and merges into the base branch.
+- Done = completion condition met, its tests added, all of `factory/checks.sh` passing, no file on the task's no-change list touched.
+  Report each check with the command and its output as passed / failed / not run — never "passed" for "not run".
+- At Done: tick the task in `docs/progress.md` in the same branch, and update `docs/architecture.md` or `docs/ui.md` where the change made them wrong.
+- Write a `docs/sessions/` hand-off only when stopping mid-task.
+```
+
+Write the branch rule out for the user's answer in place of its `<fill: ...>`.
+
 Then add a short section:
 
 ```markdown
 ## Software factory
 
 `/factory run` builds every open GitHub issue labeled `factory` through
-intake → spec → build → gate → review → approve, one PR per issue. State is in
+intake → spec → build → gate → review → approve, one PR per issue, based on
+and merged into the base branch (`base_branch` in `factory/config.json`). Run
+it from a checkout of that branch: the factory reads its agents, config and
+checks from the main checkout. An issue for a planned task is titled
+`M<n>-T<k>: <summary>`; the spec builds from that task entry in `docs/tasks/`.
+`factory/bin/issues M<n>` opens those issues once the milestone's task file
+is merged. State is in
 `factory/jobs/` (gitignored); `factory/bin/job` is its only writer. Checks:
 `factory/checks.sh`. Dashboard: `cd factory && python3 -m http.server`, then
 open http://localhost:8000/dashboard.html.
@@ -226,7 +355,7 @@ gh label create factory:needs-human --color D93F0B --description "The factory ne
    If it fails there, the factory can never pass a job: fix the
    script (not the project) or tell the user what's broken.
    Then run it once more from a fresh worktree, the way the gate does:
-   `git worktree add /tmp/factory-check origin/<base> && (cd /tmp/factory-check && bash <repo>/factory/checks.sh); git -C /tmp/factory-check status --porcelain; git worktree remove --force /tmp/factory-check`.
+   `git worktree add /tmp/factory-check HEAD && (cd /tmp/factory-check && bash <repo>/factory/checks.sh); git -C /tmp/factory-check status --porcelain; git worktree remove --force /tmp/factory-check`.
    It must exit 0 and leave `status --porcelain` empty (a re-dumped
    `db/schema.rb` or built assets left tracked would block every job).
 2. `factory/bin/job queue` runs without an error.
@@ -239,7 +368,11 @@ gh label create factory:needs-human --color D93F0B --description "The factory ne
    line that says INSTALL.md fills it in.
 5. `git check-ignore factory/jobs/x .worktrees/x` prints both paths, and
    `git status --porcelain --untracked-files=all` lists every file from step 1
-   (the skill, the agents and `factory/`) as committable.
+   (the skill, the agents, `factory/` and `docs/`) as committable.
+6. Every template from step 1 exists under `docs/`, and
+   `grep -rn '<fill' docs CLAUDE.md` and `grep -rn 'git flow -->\|trunk -->' docs`
+   print nothing: no placeholder or branch marker is left.
+7. `factory/bin/issues` with no arguments prints its usage line and exits 1.
 
 ## 4. Hand over
 
@@ -248,10 +381,22 @@ Commit the install there with a one-line message and show the user the diff.
 Ask before pushing: the factory branches every job from `origin/<base_branch>`,
 so the install must be on that branch there before the first run.
 
+With git flow, after the commit, `git branch develop` (create it, don't check
+it out), so both branches hold the install. Ask once before pushing both. Once
+they're pushed, `gh repo edit --default-branch develop`, and check that
+`gh repo view --json defaultBranchRef` shows `develop`. The user then checks
+out `develop` to run the factory.
+
 Then tell the user, in a few lines:
 
-- Label one or two small issues `factory`, then run `/factory run` in Claude
-  Code from the project root.
+- Read the drafted docs in `docs/` and correct them: they are the plan every
+  job builds from.
+- Plan the first milestone as `docs/milestones.md` describes, merge it, run
+  `factory/bin/issues M1`, then run `/factory run` in Claude Code from the
+  project root (on `develop` with git flow).
+- Bugs and small changes can still be filed straight as `factory` issues, or
+  with `/factory <anything>`. A new feature filed that way gets NEEDS-INFO
+  asking for it to be planned as a milestone task first.
 - Every job ends as a PR. The approver merges what it approves; the rest wait
   labeled `factory:needs-human`. Approve one by merging it on GitHub, or tell
   the factory what to change with `/factory <anything>`.

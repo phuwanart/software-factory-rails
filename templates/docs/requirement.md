@@ -4,7 +4,7 @@ Source of truth for what the product must do. Undecided items live under `Open:`
 
 ## Vision
 
-<one line: what the app is for and who uses it>
+<fill: one line: what the app is for and who uses it>
 
 ## Requirements
 
