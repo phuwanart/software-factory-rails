@@ -295,7 +295,7 @@ Docs in `docs/` are the source of truth, not chat history.
 - When something breaks, name the wrong layer (requirement / design / task / code) before fixing.
 - Follow `docs/conventions.md`; its hard rules, in short:
   - Every requirement and acceptance criterion gets a test; browser-only checks are done by hand and written down. Never weaken an assertion to pass.
-  - <fill: the branch rule: with git flow "Commit only on `feature/`, `factory/`, `release/` or `hotfix/` branches; branch from up-to-date `origin/develop`, merge `--no-ff`, never merge red."; without it "Commit only on `feature/` or `factory/` branches; branch from up-to-date `origin/<base>`, never merge red.">
+  - <fill: the branch rule: with git flow "Commit only on `feature/`, `factory/`, `release/` or `hotfix/` branches; branch from up-to-date `origin/develop`, merge `--no-ff`, never merge red."; without it "Commit only on `feature/` or `factory/` branches; branch from up-to-date `origin/<the default branch's name>`, never merge red.">
   - Ask before pushing, merging into a shared branch, tagging, deleting a branch, or any force push or rebase of a shared branch. `/factory run` is that permission for its own job branches and merges into the base branch.
 - Done = completion condition met, its tests added, all of `factory/checks.sh` passing, no file on the task's no-change list touched.
   Report each check with the command and its output as passed / failed / not run — never "passed" for "not run".
@@ -383,7 +383,9 @@ Ask before pushing: the factory branches every job from `origin/<base_branch>`,
 so the install must be on that branch there before the first run.
 
 With git flow, after the commit, `git branch develop` (create it, don't check
-it out), so both branches hold the install. Ask once before pushing both. Once
+it out), so both branches hold the install. If the user isn't on the default
+branch, `develop` would carry that branch's unmerged work: ask before
+creating it, and suggest installing from the default branch instead. Ask once before pushing both. Once
 they're pushed, `gh repo edit --default-branch develop`, and check that
 `gh repo view --json defaultBranchRef` shows `develop`. The user then checks
 out `develop` to run the factory.
