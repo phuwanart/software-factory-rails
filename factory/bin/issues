@@ -6,7 +6,8 @@ Usage: issues M<n> [--dry-run]
 Reads `docs/tasks/M<n>.md` as it is on `origin/<base_branch>` (so no issue is
 queued before its plan is merged), and for each `## M<n>-T<k> — <summary>`
 heading opens an issue titled `M<n>-T<k>: <summary>` with the queue label.
-Skips a task that already has an issue with that title prefix, open or closed,
+Skips a task that already has an issue with that title prefix, open or closed
+(among the newest 1000 issues),
 so running it twice is safe. Prints one line per task.
 """
 
@@ -54,9 +55,11 @@ def main(argv):
         die(f"{path} isn't on origin/{base}: merge the plan first")
     tasks = parse_tasks(text, milestone) or die(
         f"no '## {milestone}-T<k> — <summary>' headings in {path}")
+    # Not --search: GitHub's search index lags, so a just-created issue could be missed.
+    # shortcut: sees the newest 1000 issues; raise --limit for a repo with more.
+    listed = json.loads(run(["gh", "issue", "list", "--state", "all", "--limit", "1000",
+                             "--json", "number,title"]))
     for task_id, summary, entry in tasks:
-        listed = json.loads(run(["gh", "issue", "list", "--state", "all", "--search",
-                                 f"{task_id} in:title", "--json", "number,title"]))
         found = next((i for i in listed if i["title"].startswith(f"{task_id}:")), None)
         if found:
             print(f"exists #{found['number']} {task_id}")

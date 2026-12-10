@@ -370,7 +370,7 @@ gh label create factory:needs-human --color D93F0B --description "The factory ne
    `git status --porcelain --untracked-files=all` lists every file from step 1
    (the skill, the agents, `factory/` and `docs/`) as committable.
 6. Every template from step 1 exists under `docs/`, and
-   `grep -rn '<fill' docs CLAUDE.md` and `grep -rn 'git flow -->\|trunk -->' docs`
+   `grep -rn '<fill' docs CLAUDE.md AGENTS.md 2>/dev/null` and `grep -rn 'git flow -->\|trunk -->' docs`
    print nothing: no placeholder or branch marker is left.
 7. `factory/bin/issues` with no arguments prints its usage line and exits 1.
 

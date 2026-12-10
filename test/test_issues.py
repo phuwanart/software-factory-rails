@@ -96,6 +96,15 @@ class MainTest(unittest.TestCase):
         self.assertIn("`docs/tasks/M4.md` → M4-T1", body)
         self.assertIn("due_date column", body)
 
+    def test_lists_issues_once_without_search_index(self):
+        # GitHub's search index lags, so a just-created issue could be missed and duplicated.
+        fake = FakeRun()
+        run_main(["M4"], fake)
+        lists = [c for c in fake.calls if c[:3] == ["gh", "issue", "list"]]
+        self.assertEqual(len(lists), 1)
+        self.assertNotIn("--search", lists[0])
+        self.assertIn("--limit", lists[0])
+
     def test_dry_run_creates_nothing(self):
         fake = FakeRun()
         out = run_main(["M4", "--dry-run"], fake)
