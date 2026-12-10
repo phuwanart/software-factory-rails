@@ -18,7 +18,7 @@ Read it when you write code, tests or a commit.
 ## Git flow
 
 Branches:
-- `main`: production only. Every commit on it is a tagged release (`vX.Y.Z`, matching `VERSION`).
+- `main`: production only. From the first release on, every commit on it is a tagged release (`vX.Y.Z`, matching `VERSION`).
 - `develop`: integration branch, GitHub's default branch, and the base for new work.
 - `feature/<slug>`: hand-built work, from `develop`, back to `develop`.
 - `factory/<job-id>`: a factory job's branch, from `develop`, merged back by the factory (see CLAUDE.md).
