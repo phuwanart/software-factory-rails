@@ -30,12 +30,15 @@ def run(cmd):
     return subprocess.run(cmd, check=True, capture_output=True, text=True).stdout
 
 
+def heading(milestone):
+    return re.compile(rf"^## ({re.escape(milestone)}-T\d+) — (.+?)\s*$")
+
+
 def parse_tasks(text, milestone):
-    heading = re.compile(rf"^## ({re.escape(milestone)}-T\d+) — (.+?)\s*$")
-    tasks, lines = [], text.splitlines()
+    heading_re, tasks, lines = heading(milestone), [], text.splitlines()
     starts = [i for i, line in enumerate(lines) if line.startswith("## ")] + [len(lines)]
     for start, end in zip(starts, starts[1:]):
-        m = heading.match(lines[start])
+        m = heading_re.match(lines[start])
         if m:
             tasks.append((m[1], m[2], "\n".join(lines[start:end]).strip()))
     return tasks
@@ -50,11 +53,30 @@ def main(argv):
     path = f"docs/tasks/{milestone}.md"
     try:
         run(["git", "fetch", "origin", base])
+    except subprocess.CalledProcessError as e:
+        die(f"git fetch origin {base} failed: {(e.stderr or '').strip()}")
+    try:
         text = run(["git", "show", f"origin/{base}:{path}"])
     except subprocess.CalledProcessError:
         die(f"{path} isn't on origin/{base}: merge the plan first")
     tasks = parse_tasks(text, milestone) or die(
         f"no '## {milestone}-T<k> — <summary>' headings in {path}")
+    # A task whose heading doesn't parse would silently get no issue: stop instead.
+    loose = re.compile(rf"^## {re.escape(milestone)}-T\d+\b")
+    bad = [line for line in text.splitlines() if loose.match(line) and not heading(milestone).match(line)]
+    if bad:
+        die(f"fix these headings in {path} to '## {milestone}-T<k> — <summary>' (em dash): " + "; ".join(bad))
+    ids = [t[0] for t in tasks]
+    dupes = sorted({i for i in ids if ids.count(i) > 1})
+    if dupes:
+        die(f"task ids used twice in {path}: {', '.join(dupes)}")
+    try:
+        create_issues(path, tasks, dry_run)
+    except subprocess.CalledProcessError as e:
+        die(f"`{' '.join(e.cmd[:3])}` failed: {(e.stderr or '').strip()}")
+
+
+def create_issues(path, tasks, dry_run):
     # Not --search: GitHub's search index lags, so a just-created issue could be missed.
     # shortcut: sees the newest 1000 issues; raise --limit for a repo with more.
     listed = json.loads(run(["gh", "issue", "list", "--state", "all", "--limit", "1000",
