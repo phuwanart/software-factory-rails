@@ -8,14 +8,14 @@
 # This is the Rails default: the deterministic steps of a stock Rails 8
 # `config/ci.rb` (bin/ci), minus `bin/setup`, which clears logs and can start a
 # server.
-# Each step runs only if the app has that binstub. INSTALL.md tailors it:
-# add `bin/rails test:system`, `yarn build`, extra linters, whatever the
-# project's CI runs.
+# Each step runs only if the app has that binstub. Tailor it to the project:
+# add `bin/rails test:system`, `yarn build`, extra linters, whatever its CI
+# runs.
 set -euo pipefail
 
 export RAILS_ENV=test
 # A fresh worktree has no config/master.key. Test env doesn't need one unless
-# the app reads credentials in tests; then INSTALL.md decides how to provide it.
+# the app reads credentials in tests; then provide a test-only key here.
 
 bundle check >/dev/null || bundle install --quiet
 
