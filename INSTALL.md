@@ -49,6 +49,15 @@ Then ask the user, in one question dialog, before you copy anything:
 - **What is the app for?** One sentence on what it does and who uses it. It
   goes into `docs/requirement.md` and `intake.md`.
 
+With git flow, move to `develop` now, before you copy anything: everything
+that follows, the drafted docs and the install commit, happens there, and
+`main` gets the install with the next release. If a `develop` branch already
+exists (`git branch -a --list '*develop'`), the repo already uses it and its
+code is the newest: `git switch develop` (after `git pull` if it tracks
+`origin/develop`). Otherwise `git switch -c develop` from the default branch;
+if the user is on another branch, ask first, since `develop` would carry that
+branch's unmerged work. This is the one branch you create or check out.
+
 ## 1. Copy
 
 Copy these files to the same paths in the project, unchanged:
@@ -129,10 +138,11 @@ workflow differ, follow what runs on pull requests (usually the workflow).
 Leave out seeding steps such as `db:seed:replant` unless the tests depend on
 seeds. Typical changes:
 
-- tailwindcss-rails (`app/assets/tailwind/` exists): add
-  `bin/rails tailwindcss:build` before the tests. The built CSS in
-  `app/assets/builds/` is gitignored, so a fresh worktree has none and any
-  test or page that loads it fails.
+- tailwindcss-rails (`app/assets/tailwind/` exists): the built CSS in
+  `app/assets/builds/` is gitignored, so a fresh worktree has none. Recent
+  versions build it as part of `bin/rails test` (look for a Tailwind `Done in`
+  line in its output); if the project's version doesn't, add
+  `bin/rails tailwindcss:build` before the tests.
 
 - RSpec instead of Minitest: replace `bin/rails test` with
   `bundle exec rspec`.
@@ -209,7 +219,8 @@ replies:
   the paths when they exist (`app/models/subscription.rb`). If the app has
   none yet, write the ones its first features would add, as the user's
   answer from step 0 suggests.
-- `intake.md`: the line under **Decide** saying what the project is for (the
+- `intake.md`: the line at the end of **Decide** that says INSTALL.md replaces
+  it, with what the project is for (the
   user's answer from step 0), so intake can tell what belongs.
 - Minitest or RSpec: the agents mention both. If the project uses one, you may
   drop the other from the checklists.
@@ -247,12 +258,14 @@ Replace every `<fill: ...>` with what it asks for; other `<...>` (such as
 **Git flow.** Only if the user said yes in step 0:
 
 - set `base_branch` to `develop` in `factory/config.json` (above);
-- create `VERSION` containing `0.1.0` and a `CHANGELOG.md` that starts with
-  `# Changelog` and `## [Unreleased]`;
+- create `VERSION` containing the latest `vX.Y.Z` tag's number
+  (`git tag --list 'v*' --sort=-v:refname | head -1`), or `0.1.0` if there is
+  none, and a `CHANGELOG.md` that starts with `# Changelog` and
+  `## [Unreleased]`; keep either file if it already exists;
 - add `develop` to the `push: branches:` list of each
   `.github/workflows/*.yml` that has one, so CI runs on it;
-- step 4 creates `develop` and makes it GitHub's default branch, so a merged
-  factory PR closes its issue.
+- step 4 makes `develop` GitHub's default branch, so a merged factory PR
+  closes its issue.
 
 **`CLAUDE.md`**. Claude Code loads it into every session and agent; it doesn't
 load `AGENTS.md`. Create `CLAUDE.md` if it doesn't exist. If the project keeps
@@ -270,7 +283,8 @@ to whichever of the two holds the rest. Make sure it says:
   once first (`bin/rails tailwindcss:build`, `yarn build`) instead of running
   the watchers;
 - a **Verification** section: each command from `factory/checks.sh`, what its
-  healthy output looks like (`no offenses detected`, `0 failures, 0 errors`,
+  healthy output looks like (nothing from `bin/rubocop --format quiet`,
+  `0 failures, 0 errors`,
   `No warnings found`), and the rule "Run them before you report a task done.
   If a test fails, fix the code, not the test."
 - the project's conventions agents keep getting wrong. Keep these short;
@@ -372,8 +386,9 @@ gh label create factory:needs-human --color D93F0B --description "The factory ne
    the way the gate does:
 
    ```bash
-   dir=$(mktemp -d) && git worktree add "$dir/check" HEAD
-   (cd "$dir/check" && bash "$OLDPWD/factory/checks.sh"); echo "checks exit $?"
+   root=$(git rev-parse --show-toplevel) dir=$(mktemp -d)
+   git worktree add "$dir/check" HEAD
+   (cd "$dir/check" && bash "$root/factory/checks.sh"); echo "checks exit $?"
    git -C "$dir/check" status --porcelain
    git worktree remove --force "$dir/check"
    ```
@@ -395,26 +410,23 @@ gh label create factory:needs-human --color D93F0B --description "The factory ne
    (the skill, the agents, `factory/` and `docs/`) as committable.
 6. Every template from step 1 exists under `docs/`, and
    `grep -rn '<fill' docs CLAUDE.md AGENTS.md 2>/dev/null` and `grep -rn 'git flow -->\|trunk -->' docs`
-   print nothing: no placeholder or branch marker is left.
+   print nothing (go by the output, not the exit code): no placeholder or
+   branch marker is left.
 7. `factory/bin/issues` with no arguments prints its usage line and exits 1.
 
 ## 4. Hand over
 
-Stay on the branch the user is on: don't create or check out another branch.
-Commit the install there with a one-line message (step 3 had you commit it;
-amend that commit with anything Verify made you change) and show the user the
-diff.
+Stay on the branch the user is on (`develop` with git flow): don't create or
+check out another branch. The install is committed there (step 3 had you
+commit it; amend that commit with anything Verify made you change); show the
+user the diff.
 This commit is the one exception to the branch rule it adds to CLAUDE.md.
 Ask before pushing: the factory branches every job from `origin/<base_branch>`,
 so the install must be on that branch there before the first run.
 
-With git flow, after the commit, `git branch develop` (create it, don't check
-it out), so both branches hold the install. If the user isn't on the default
-branch, `develop` would carry that branch's unmerged work: ask before
-creating it, and suggest installing from the default branch instead. Ask once before pushing both. Once
-they're pushed, `gh repo edit --default-branch develop`, and check that
-`gh repo view --json defaultBranchRef` shows `develop`. The user then checks
-out `develop` to run the factory.
+With git flow, once `develop` is pushed, `gh repo edit --default-branch
+develop`, and check that `gh repo view --json defaultBranchRef` shows
+`develop`. The user runs the factory from a checkout of `develop`.
 
 Then tell the user, in a few lines:
 
