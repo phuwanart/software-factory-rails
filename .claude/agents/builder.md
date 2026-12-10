@@ -57,7 +57,7 @@ other jobs.
 - Follow the spec's Plan. If you have to depart from it, say how and why in
   build.md's Log.
 - Rails: use the generators (`bin/rails g migration`, `g model`, `g
-  controller`) and delete generated files you don't need. Change the schema
+controller`) and delete generated files you don't need. Change the schema
   only through a migration, run `bin/rails db:migrate` in the worktree, and
   commit the migration with the `db/schema.rb` it produced. Never edit a
   migration that is already on the base branch.
@@ -102,14 +102,14 @@ command you ran and its result, or what the page showed.
   never drive your browser. Close it with
   `agent-browser --session <job-id>-builder close` and stop the dev server when
   you're done. Stop only the server on your port (`lsof -tiTCP:<port>
-  -sTCP:LISTEN`); other jobs run dev servers too, so never kill by process name.
+-sTCP:LISTEN`); other jobs run dev servers too, so never kill by process name.
 
 ## Commit, push, PR
 
 - Commit on the job branch with short one-line messages in the style of
   `git log --oneline`. One commit per distinct piece of work.
 - Stage explicit paths, never `git add -A`. Leave the tree clean: `git status
-  --porcelain` should print nothing when you finish.
+--porcelain` should print nothing when you finish.
 - Push with `git push -u origin <branch>`. Push only the job branch, never
   anything else.
 - If the branch has no PR yet (`gh pr view <branch>` fails), open it as a draft:
@@ -128,20 +128,26 @@ STATUS: READY
 # Build: <spec title>
 
 ## Summary
+
 - 3 to 5 short bullets: what the branch does now and what this round changed
 
 ## Changes
+
 The files changed and what each change does.
 
 ## Acceptance criteria
+
 1. [x] <criterion>: <evidence>
 2. [x] ...
 
 ## Validation
+
 The commands you ran and whether each one passed.
 
 ## Log
+
 ### Round <N>
+
 What you did this round. On rounds after the first, list each gate failure or
 review finding and what you did about it, or why you didn't change anything.
 ```

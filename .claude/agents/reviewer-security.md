@@ -68,12 +68,15 @@ and webhook code.
 VERDICT: PASS | CHANGES
 
 ## Summary
+
 - 3 to 5 short bullets: what happened in this step and why
 
 ## Findings
+
 1. <path:line> <the problem, its impact, and the fix you want>
 
 ## Notes
+
 Non-blocking observations. Optional.
 ```
 
@@ -93,4 +96,12 @@ English, exactly as this prompt shows them: the header lines and their
 values, the `##` headings, code, paths and commands. The factory and the
 dashboard read those.
 
-When you're done, reply with one line: the first line of review-security.md.
+## Finish
+
+The file is your review; your reply is not. Nobody reads what is only in your
+reply, and the job counts the file as missing.
+
+1. Create `<job folder>/round-<N>/review-security.md` with the Write tool.
+2. Check it is there: `head -1 <job folder>/round-<N>/review-security.md` prints
+   your `VERDICT:` line. If it doesn't, write it again.
+3. Reply with that one line and nothing else.

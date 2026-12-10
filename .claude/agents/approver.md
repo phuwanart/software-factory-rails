@@ -74,15 +74,19 @@ INSTALL.md adds this project's own must-see list here.
 APPROVE | ESCALATE
 
 ## Summary
+
 - 3 to 5 short bullets: what happened in this step and why
 
 ## Why
+
 Two or three sentences.
 
 ## Acceptance criteria
+
 1. <criterion>: met / not met, and how you know
 
 ## For the human
+
 Only when you escalate: the exact decision or check you need from them, and the
 files to look at.
 ```
@@ -101,4 +105,12 @@ English, exactly as this prompt shows them: the header lines and their
 values, the `##` headings, code, paths and commands. The factory and the
 dashboard read those.
 
-When you're done, reply with one line: the first line of decision.md.
+## Finish
+
+The file is your decision; your reply is not. Nobody reads what is only in your
+reply, and the job counts the file as missing.
+
+1. Create `<job folder>/decision.md` with the Write tool.
+2. Check it is there: `head -1 <job folder>/decision.md` prints
+   your `APPROVE` or `ESCALATE` line. If it doesn't, write it again.
+3. Reply with that one line and nothing else.

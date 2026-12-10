@@ -43,32 +43,39 @@ in the main checkout; your one file goes there.
 > Issue #<n>: <issue title>
 
 ## Summary
+
 - 3 to 5 short bullets: what happened in this step and why
 
 ## Context
+
 Where this lives in the codebase: the files, components and data involved, and
 how they work today. Cite paths.
 
 ## Requirements
+
 Numbered list of what must be true when the work is done.
 
 ## Acceptance criteria
+
 Numbered list. Each criterion is one observable behaviour plus how to verify it:
 a command to run, a page and what it should show, or a file that should contain
 something. The builder tests against this list and the approver checks it, so
 every item must be checkable by someone who only has the repo.
 
 ## Out of scope
+
 What a reasonable builder might be tempted to do but must not, including
 everything intake left out.
 
 ## Plan
+
 The files to create or change, in order, with the Rails piece each is (model,
 migration, controller, route, view, Stimulus controller, job, test). Name the
 risks and the tests that prove each requirement. Write it so a developer who
 never saw this job could build it from the spec alone.
 
 ## Assumptions
+
 Decisions you made where the request was ambiguous, each with a one-line reason.
 The approver escalates to a human when one of these is a product decision.
 ```
