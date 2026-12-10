@@ -27,6 +27,12 @@ Stop and tell the user if any of these fail:
   `bin/rubocop` and `bin/brakeman` since 7.2; `checks.sh` skips a step whose
   binstub is missing, so on an older app add the project's own equivalents.
 - `bin/rails test` (or `bundle exec rspec`) passes on the default branch.
+- None of the files in step 1 already exist. If one does, show the user the
+  clash and ask before overwriting. An existing `docs/` folder is fine: the
+  docs files go in beside what's there. For each one whose name is already
+  taken, ask whether to overwrite it or merge its content into the existing
+  file. If the user won't let the factory use `docs/` at all, stop: the agents
+  read their plan from there.
 
 Warn the user, but go on, if this one fails:
 
@@ -34,12 +40,6 @@ Warn the user, but go on, if this one fails:
   use the `agent-browser` CLI to look at pages. Without it they fall back to
   `curl` and the rendered HTML: no screenshots, no phone-width check. Mention
   it again in your report.
-- None of the files in step 1 already exist. If one does, show the user the
-  clash and ask before overwriting. An existing `docs/` folder is fine: the
-  docs files go in beside what's there. For each one whose name is already
-  taken, ask whether to overwrite it or merge its content into the existing
-  file. If the user won't let the factory use `docs/` at all, stop: the agents
-  read their plan from there.
 
 Then ask the user, in one question dialog, before you copy anything:
 
@@ -137,15 +137,23 @@ the reference, not the user's project.
 Rails 8 `config/ci.rb`: `bundle install` if needed, `bin/rubocop`,
 `bin/brakeman`, `bin/rails db:prepare` and `bin/rails test`. Match it to what
 the project's CI really runs: read `config/ci.rb`, `.github/workflows/*.yml`,
-`CLAUDE.md`/`AGENTS.md` and `Procfile.dev`. Typical changes:
+`CLAUDE.md`/`AGENTS.md` and `Procfile.dev`. Where `config/ci.rb` and the
+workflow differ, follow what runs on pull requests (usually the workflow).
+Leave out seeding steps such as `db:seed:replant` unless the tests depend on
+seeds. Typical changes:
+
+- tailwindcss-rails (`app/assets/tailwind/` exists): the built CSS in
+  `app/assets/builds/` is gitignored, so a fresh worktree has none. Recent
+  versions build it as part of `bin/rails test` (look for a Tailwind `Done in`
+  line in its output); if the project's version doesn't, add
+  `bin/rails tailwindcss:build` before the tests.
 
 - RSpec instead of Minitest: replace `bin/rails test` with
   `bundle exec rspec`.
 - System tests that CI runs: add `bin/rails test:system` (needs Chrome).
 - jsbundling or cssbundling (`package.json` with `build`/`build:css`): add
   `yarn install --frozen-lockfile` (or `npm ci`) and the build commands, so
-  tests see compiled assets. tailwindcss-rails: add
-  `bin/rails tailwindcss:build`.
+  tests see compiled assets.
 - Other linters the project uses (`erb_lint`, `standardrb`, `herb`): add them
   without their autocorrect flags.
 
@@ -208,8 +216,15 @@ replies:
 - `reviewer-ux.md`: the kinds of users the app has (roles, signed in or out,
   admin).
 - `approver.md`: what a human must always see in this project, in place of the
-  line that says INSTALL.md adds it.
-- `intake.md`: the line under **Decide** saying what the project is for (the
+  line that says INSTALL.md adds it: the project's own irreversible or
+  sensitive areas beyond the generic list, such as money (payments, billing,
+  plans), data other users can see (sharing, permissions, public pages),
+  bulk deletes or exports, emails to real users, or the first sign-in. Name
+  the paths when they exist (`app/models/subscription.rb`). If the app has
+  none yet, write the ones its first features would add, as the user's
+  answer from step 0 suggests.
+- `intake.md`: the paragraph at the end of **Decide** that says INSTALL.md
+  replaces it, replaced whole with what the project is for (the
   user's answer from step 0), so intake can tell what belongs.
 - Minitest or RSpec: the agents mention both. If the project uses one, you may
   drop the other from the checklists.
@@ -273,7 +288,8 @@ to whichever of the two holds the rest. Make sure it says:
   once first (`bin/rails tailwindcss:build`, `yarn build`) instead of running
   the watchers;
 - a **Verification** section: each command from `factory/checks.sh`, what its
-  healthy output looks like (`no offenses detected`, `0 failures, 0 errors`,
+  healthy output looks like (nothing from `bin/rubocop --format quiet`,
+  `0 failures, 0 errors`,
   `No warnings found`), and the rule "Run them before you report a task done.
   If a test fails, fix the code, not the test."
 - the project's conventions agents keep getting wrong. Keep these short;
@@ -343,7 +359,7 @@ Each job works in its own git worktree, a full checkout of the repo at
 read `.gitignore` sees those copies too; exclude `.worktrees/` in its config.
 ```
 
-**`.gitignore`.** Append these two lines:
+**`.gitignore`.** Add these two lines, unless they're already there:
 
 ```gitignore
 /factory/jobs/
@@ -370,18 +386,30 @@ gh label create factory:needs-human --color D93F0B --description "The factory ne
 1. In the project root, on the current branch, `bash factory/checks.sh` exits 0.
    If it fails there, the factory can never pass a job: fix the
    script (not the project) or tell the user what's broken.
-   Then run it once more from a fresh worktree, the way the gate does:
-   `git worktree add /tmp/factory-check HEAD && (cd /tmp/factory-check && bash <repo>/factory/checks.sh); git -C /tmp/factory-check status --porcelain; git worktree remove --force /tmp/factory-check`.
-   It must exit 0 and leave `status --porcelain` empty (a re-dumped
-   `db/schema.rb` or built assets left tracked would block every job).
-2. `factory/bin/job queue` runs without an error.
+   Then commit the install locally (step 4's commit, nothing pushed), so a
+   fresh worktree sees every file you changed, and run it once more from one,
+   the way the gate does:
+
+   ```bash
+   root=$(git rev-parse --show-toplevel) dir=$(mktemp -d)
+   git worktree add "$dir/check" HEAD
+   (cd "$dir/check" && bash "$root/factory/checks.sh"); echo "checks exit $?"
+   git -C "$dir/check" status --porcelain
+   git worktree remove --force "$dir/check"
+   ```
+
+   It must print `checks exit 0` and nothing from `status --porcelain` (a
+   re-dumped `db/schema.rb` or built assets left tracked would block every
+   job).
+2. `factory/bin/job queue` runs without an error. It calls `gh issue list`,
+   so it needs the GitHub `origin` and `gh auth` from step 0.
 3. Each file in `.claude/agents/` has only these frontmatter keys: `name`,
    `description`, `tools`, `model`, and `hooks` on the builder. Claude Code
    ignores unknown keys without a warning, so a typo silently changes behaviour.
 4. `python3 -m json.tool factory/config.json` and
    `python3 -m json.tool .claude/settings.json` succeed, and
-   `grep -rn "INSTALL.md" .claude/agents` prints nothing: you replaced every
-   line that says INSTALL.md fills it in.
+   `grep -rn "INSTALL.md" .claude/agents factory/checks.sh` prints nothing:
+   you replaced every line that says INSTALL.md fills it in.
 5. `git check-ignore factory/jobs/x .worktrees/x` prints both paths, and the
    install commit from check 1 holds every file from step 1 (the skill, the
    agents, `factory/` and `docs/`): `git show --stat --format= HEAD`.
@@ -394,8 +422,9 @@ gh label create factory:needs-human --color D93F0B --description "The factory ne
 ## 4. Hand over
 
 Stay on the branch the user is on (`develop` with git flow): don't create or
-check out another branch. Commit the install there with a one-line message
-and show the user the diff.
+check out another branch. The install is committed there (step 3 had you
+commit it; amend that commit with anything Verify made you change); show the
+user the diff.
 This commit is the one exception to the branch rule it adds to CLAUDE.md.
 Ask before pushing: the factory branches every job from `origin/<base_branch>`,
 so the install must be on that branch there before the first run.
