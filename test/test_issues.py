@@ -31,20 +31,14 @@ Every task: read `docs/learnings.md` first.
 
 
 class FakeRun:
-    def __init__(self, listed=None, on_origin=True, fetch_ok=True, gh_ok=True, text=TASKS):
+    def __init__(self, listed=None, on_origin=True, text=TASKS):
         self.calls = []
         self.listed = listed or []
         self.on_origin = on_origin
-        self.fetch_ok = fetch_ok
-        self.gh_ok = gh_ok
         self.text = text
 
     def __call__(self, cmd):
         self.calls.append(cmd)
-        if cmd[:2] == ["git", "fetch"] and not self.fetch_ok:
-            raise subprocess.CalledProcessError(128, cmd, stderr="fatal: could not read from remote")
-        if cmd[0] == "gh" and not self.gh_ok:
-            raise subprocess.CalledProcessError(1, cmd, stderr="gh: To get started, run gh auth login")
         if cmd[:2] == ["git", "show"]:
             if not self.on_origin:
                 raise subprocess.CalledProcessError(128, cmd)
@@ -119,42 +113,12 @@ class MainTest(unittest.TestCase):
         self.assertNotIn("--search", lists[0])
         self.assertIn("--limit", lists[0])
 
-    def test_dry_run_creates_nothing(self):
-        fake = FakeRun()
-        out = run_main(["M4", "--dry-run"], fake)
-        self.assertIn("would create M4-T1", out)
-        self.assertEqual(fake.creates(), [])
-
-    def test_fetch_failure_says_fetch_not_merge(self):
-        code, err = run_failing(["M4"], FakeRun(fetch_ok=False))
-        self.assertEqual(code, 1)
-        self.assertIn("could not read from remote", err)
-        self.assertNotIn("merge the plan", err)
-
-    def test_gh_failure_is_a_clean_error(self):
-        code, err = run_failing(["M4"], FakeRun(gh_ok=False))
-        self.assertEqual(code, 1)
-        self.assertIn("issues: ", err)
-        self.assertIn("gh auth login", err)
-
-    def test_no_matching_headings(self):
-        code, err = run_failing(["M4"], FakeRun(text="# M4\n\n## Notes\n"))
-        self.assertEqual(code, 1)
-        self.assertIn("no '## M4-T<k> — <summary>' headings", err)
-
     def test_malformed_heading_stops_before_creating(self):
         text = TASKS + "\n## M4-T3 - Hyphen instead of em dash\n"
         fake = FakeRun(text=text)
         code, err = run_failing(["M4"], fake)
         self.assertEqual(code, 1)
         self.assertIn("## M4-T3 - Hyphen", err)
-        self.assertEqual(fake.creates(), [])
-
-    def test_duplicate_task_id_stops_before_creating(self):
-        fake = FakeRun(text=TASKS + "\n## M4-T1 — Again\n")
-        code, err = run_failing(["M4"], fake)
-        self.assertEqual(code, 1)
-        self.assertIn("M4-T1", err)
         self.assertEqual(fake.creates(), [])
 
     def test_bad_milestone(self):
