@@ -24,8 +24,9 @@ https://github.com/phuwanart/software-factory-rails
 ถ้า clone repo นี้ไว้ในเครื่องแล้ว จะใส่ path ของโฟลเดอร์แทน URL ก็ได้ agent จะอ่าน [`INSTALL.md`](INSTALL.md) (เขียนเป็นภาษาอังกฤษเพราะ agent เป็นคนอ่าน)
 คัดลอก skill, agents, scripts และ dashboard ปรับ `factory/checks.sh` ให้ตรงกับ CI
 ของคุณ (RuboCop, Brakeman, Minitest หรือ RSpec, การ build assets) จัดการฐานข้อมูล
-และ secrets แยกตาม worktree ปรับ reviewers ให้เข้ากับแอป สร้าง GitHub labels
-และตรวจว่า `checks.sh` ผ่านทั้งบน `main` และใน worktree ใหม่
+และ secrets แยกตาม worktree ปรับ reviewers ให้เข้ากับแอป ร่างระบบ docs ใน `docs/`
+จากโค้ดจริง สร้าง GitHub labels และตรวจว่า `checks.sh` ผ่านทั้งบน branch ปัจจุบัน
+และใน worktree ใหม่ ก่อนเริ่ม agent จะถามสองข้อ: จะใช้ git flow ไหม และแอปมีไว้ทำอะไร
 
 สิ่งที่ต้องมี: แอป Rails 7.1 ขึ้นไป, Claude Code 2.1.257 ขึ้นไป, `python3`
 (ใช้รัน scripts และ dashboard; macOS มีให้แล้ว) และ
@@ -60,12 +61,37 @@ Claude Code session เดียวคุมทุก job ทำพร้อม�
 (ค่าเริ่มต้น 3) แต่ละ job มี git worktree และ branch ของตัวเอง state ทั้งหมดอยู่ใน
 `factory/jobs/` ถ้า session ตาย สั่ง `/factory run` อีกครั้งก็จะทำต่อทุก job
 
+## ระบบ docs
+
+factory ติดตั้งระบบ docs-first มาด้วย ตามแบบที่ใช้ได้ผลในโปรเจกต์ที่ใช้ factory
+มาก่อน: `docs/` เป็น source of truth
+ไม่ใช่ประวัติการคุย
+
+```
+plan a milestone with a human  → docs/requirement.md, docs/design/, docs/tasks/M<n>.md
+merge the plan                 → base branch
+factory/bin/issues M<n>        → one issue per task: "M<n>-T<k>: <summary>", labeled `factory`
+/factory run                   → one PR per task, built from its task entry; ticks docs/progress.md
+close the milestone            → archive/, learnings.md
+```
+
+- **planning docs** (`docs/requirement.md`, `docs/design/`, `docs/adr/`,
+  `docs/tasks/`) อยู่ใน `protected_paths` job แก้ไม่ได้ ถ้างานต้องแก้ builder จะหยุดเป็น
+  `STATUS: BLOCKED` และส่งให้คน
+- issue ที่ไม่มี task id ผ่าน intake ได้เฉพาะ bug หรือการแก้เล็ก ๆ ที่ไม่แตะ requirement
+  หรือ design ส่วน feature ใหม่จะได้ NEEDS-INFO ให้วางแผนเป็น milestone ก่อน
+- `factory/bin/issues` อ่าน task file จาก `origin/<base_branch>` จึงไม่เปิด issue ก่อนแผนจะ
+  merge และรันซ้ำได้โดยไม่สร้าง issue ซ้ำ ใช้ `--dry-run` ดูก่อนได้
+- git flow (`develop` เป็น base, `main` เก็บ release ที่ tag, `VERSION`,
+  `CHANGELOG.md`) เป็นทางเลือกตอนติดตั้ง
+
 ## คำสั่ง
 
 ```
 /factory run          drain the queue: every open `factory` issue, `concurrency` at a time; also resumes
 /factory run <n>      one issue now
 /factory <anything>   talk to the factory: ask about jobs, give feedback, file a feature
+factory/bin/issues M<n> [--dry-run]   open one `factory` issue per task in docs/tasks/M<n>.md
 ```
 
 การอนุมัติคือการ merge PR บน GitHub ถ้าอยากให้แก้ PR ที่ถูก escalate บอก factory
@@ -92,8 +118,10 @@ factory/
   bin/job                     the only writer of job.json; refuses illegal moves; merges
   bin/gate                    runs checks.sh in a job's worktree → round-N/checks.md
   bin/route                   risk + surfaces → the job's reviewers and models
+  bin/issues                  docs/tasks/M<n>.md → one `factory` issue per task
   dashboard.html              the board
 .claude/settings.json         stops the Read tool on master.key, credentials keys, .env
+templates/docs/               the docs system the installer copies to docs/ and fills in
 INSTALL.md                    instructions for the installing agent
 DESIGN.md                     how it works and why
 ```
@@ -168,7 +196,9 @@ Claude Code ถ้าใช้แบบ subscription ตัวเลขนี้
 Claude Code (v2) ของ [ZazenCodes](https://zazencodes.com/) แก้ไขเมื่อเดือนธันวาคม
 2026 สำหรับ Ruby on Rails, Hotwire และ Tailwind ไฟล์ที่เปลี่ยน:
 `factory/checks.sh`, `factory/config.json`, agents ใน `.claude/agents/`,
-`.claude/settings.json`, `README.md` (เขียนใหม่เป็นภาษาไทย), `INSTALL.md` และ
-`DESIGN.md` (แปลเป็นภาษาไทย) ส่วน `factory/bin/*`, `factory/dashboard.html` และ
+`factory/bin/gate` (ข้อความ sync ใช้ `base_branch`), `.claude/settings.json`,
+`README.md` (เขียนใหม่เป็นภาษาไทย), `INSTALL.md` และ `DESIGN.md` (แปลเป็นภาษาไทย)
+ไฟล์ที่เพิ่ม: `factory/bin/issues`, `templates/docs/` และ `test/` ส่วน
+`factory/bin/job`, `factory/bin/route`, `factory/dashboard.html` และ
 `.claude/skills/factory/SKILL.md` ไม่ได้แก้ คุณใช้ แก้ไข และแจกจ่ายโค้ดนี้ได้
 โดยฉบับที่แจกจ่ายต้องใช้ GPLv3 ด้วย

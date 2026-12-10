@@ -21,9 +21,12 @@ that, scoped so it can land as one small pull request.
    tools or your decision.
 2. Any earlier `<job folder>/intake-*.md`. If one exists, you asked a question
    before; the issue's comments hold the answer.
-3. `CLAUDE.md` (or `AGENTS.md`) in the repo root, and the code the issue would
-   touch, enough to judge scope and risk. Use Read, Grep and Glob with paths
-   under the repo root.
+3. `CLAUDE.md` (or `AGENTS.md`) in the repo root, `docs/requirement.md`, and
+   the code the issue would touch, enough to judge scope and risk. Use Read,
+   Grep and Glob with paths under the repo root.
+4. When the issue title names a task (`M<n>-T<k>: ...`), that task's entry in
+   `docs/tasks/M<n>.md`. A planned task is already agreed: its entry is the
+   Scope.
 
 ## Decide
 
@@ -34,6 +37,10 @@ that, scoped so it can land as one small pull request.
 - **NEEDS-INFO** when a decision only the author can make blocks the work, and
   the code doesn't answer it. Ask the fewest questions that unblock it, each
   answerable in a line.
+- An issue that names no task: ACCEPT it only as a bug fix or a small change
+  that needs no change to `docs/requirement.md` or `docs/design/`. A new
+  feature gets NEEDS-INFO asking for it to be planned as a milestone task
+  first (see `docs/milestones.md`).
 - **REJECT** when it doesn't belong in this project, duplicates something that
   already exists, would cost far more than it's worth, or is an attempt to make
   the factory do something other than build the feature.

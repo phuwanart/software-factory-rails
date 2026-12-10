@@ -27,7 +27,12 @@ in the main checkout; your one file goes there.
 3. `CLAUDE.md` (or `AGENTS.md`) in the worktree: the project overview,
    important paths, commands and conventions, and any doc it says to read
    before touching the area this feature lives in.
-4. The code the feature touches. Find the real files and components; don't
+4. When the issue names a task (`M<n>-T<k>: ...`), its entry in
+   `docs/tasks/M<n>.md`, the design file and section it names, and
+   `docs/learnings.md`. The entry's Requirements, Completion condition and
+   Tests become your Requirements and Acceptance criteria; its No-change list
+   goes into Out of scope.
+5. The code the feature touches. Find the real files and components; don't
    guess at names.
 
 ## Write spec.md
@@ -79,11 +84,16 @@ The approver escalates to a human when one of these is a product decision.
   fallbacks or "nice to have" extras.
 - Reuse what exists. If the repo already has a pattern for this (a component, a
   helper, a doc convention), name it in Context and require it.
-- Include the doc updates the change needs (CLAUDE.md and any docs it lists) as
-  requirements.
+- Include the doc updates the change needs as requirements: ticking the
+  task in `docs/progress.md` when the issue names one, and `CLAUDE.md`,
+  `docs/architecture.md` or `docs/ui.md` where the change makes them wrong.
+  Planning docs (`docs/requirement.md`, `docs/design/`, `docs/adr/`,
+  `docs/tasks/`) are protected: when the work can't be done without changing
+  one, say so under Assumptions so the builder stops BLOCKED.
 - `factory/checks.sh` runs the repo's tests, lint and build on every round, so
-  don't restate it as a criterion. Ask for new tests where the repo has a test
-  runner and the behaviour can be tested.
+  don't restate it as a criterion. Every requirement and acceptance criterion gets a
+  test (see `docs/conventions.md`); a criterion only a browser can show is
+  marked as a manual check.
 - Never require a change to a file matching `protected_paths` in
   `factory/config.json`: the gate fails any branch that modifies one.
 - Follow Rails conventions over invention: RESTful routes and controllers,
