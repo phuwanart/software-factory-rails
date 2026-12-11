@@ -1,6 +1,6 @@
 ---
 name: factory
-description: Run the software factory on GitHub issues. Use when the user types /factory run, /factory run <n>, or /factory followed by anything else (a question, feedback on a job, or a new feature). The session that runs it becomes the one orchestrator for every job.
+description: Run the software factory on GitHub issues. Use when the user types /factory run, /factory run <n>, /factory issues M<n>, or /factory followed by anything else (a question, feedback on a job, or a new feature). The session that runs it becomes the one orchestrator for every job.
 ---
 
 # Factory
@@ -15,6 +15,7 @@ tell the user; never work around it.
 ```
 /factory run          drain the queue: every open `factory` issue, `concurrency` at a time; also resumes
 /factory run <n>      run one issue now
+/factory issues M<n>  open one `factory` issue per task in docs/tasks/M<n>.md
 /factory <anything>   talk to the factory: ask about jobs, give feedback, file a feature
 ```
 
@@ -187,6 +188,14 @@ as `resume`: run `factory/bin/job advance <id> intake` and go to **intake**.
 Run one issue with the same steps. If `factory/bin/job queue` shows a job for
 it, resume that job; otherwise `factory/bin/job create <n>`. Finish with the
 summary line for that job.
+
+## /factory issues M<n>
+
+Run `factory/bin/issues M<n> --dry-run` and show the user its lines. If any
+line says `would create`, ask before creating, then run `factory/bin/issues M<n>`
+and show its lines. It refuses a task file that isn't merged to the base branch
+or whose headings don't parse: pass its message on. Don't start a run
+afterwards unless the user asks.
 
 ## /factory <anything>
 
