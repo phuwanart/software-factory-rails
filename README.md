@@ -90,8 +90,9 @@ close the milestone            → archive/, learnings.md
 ```
 /factory run          drain the queue: every open `factory` issue, `concurrency` at a time; also resumes
 /factory run <n>      one issue now
+/factory issues M<n>  open one `factory` issue per task in docs/tasks/M<n>.md (dry run first, then asks)
 /factory <anything>   talk to the factory: ask about jobs, give feedback, file a feature
-factory/bin/issues M<n> [--dry-run]   open one `factory` issue per task in docs/tasks/M<n>.md
+factory/bin/issues M<n> [--dry-run]   the same, without Claude
 ```
 
 การอนุมัติคือการ merge PR บน GitHub ถ้าอยากให้แก้ PR ที่ถูก escalate บอก factory
@@ -197,8 +198,8 @@ Claude Code (v2) ของ [ZazenCodes](https://zazencodes.com/) แก้ไข
 2026 สำหรับ Ruby on Rails, Hotwire และ Tailwind ไฟล์ที่เปลี่ยน:
 `factory/checks.sh`, `factory/config.json`, agents ใน `.claude/agents/`,
 `factory/bin/gate` (ข้อความ sync ใช้ `base_branch`), `.claude/settings.json`,
+`.claude/skills/factory/SKILL.md` (เพิ่ม `/factory issues M<n>`),
 `README.md` (เขียนใหม่เป็นภาษาไทย), `INSTALL.md` และ `DESIGN.md` (แปลเป็นภาษาไทย)
 ไฟล์ที่เพิ่ม: `factory/bin/issues`, `templates/docs/` และ `test/` ส่วน
-`factory/bin/job`, `factory/bin/route`, `factory/dashboard.html` และ
-`.claude/skills/factory/SKILL.md` ไม่ได้แก้ คุณใช้ แก้ไข และแจกจ่ายโค้ดนี้ได้
+`factory/bin/job`, `factory/bin/route` และ `factory/dashboard.html` ไม่ได้แก้ คุณใช้ แก้ไข และแจกจ่ายโค้ดนี้ได้
 โดยฉบับที่แจกจ่ายต้องใช้ GPLv3 ด้วย

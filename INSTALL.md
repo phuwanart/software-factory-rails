@@ -437,8 +437,8 @@ Then tell the user, in a few lines:
 - Read the drafted docs in `docs/` and correct them: they are the plan every
   job builds from.
 - Plan the first milestone as `docs/milestones.md` describes, merge it, run
-  `factory/bin/issues M1`, then run `/factory run` in Claude Code from the
-  project root (on `develop` with git flow).
+  `/factory issues M1` in Claude Code (or `factory/bin/issues M1` in a shell),
+  then `/factory run`, both from the project root (on `develop` with git flow).
 - Bugs and small changes can still be filed straight as `factory` issues, or
   with `/factory <anything>`. A new feature filed that way gets NEEDS-INFO
   asking for it to be planned as a milestone task first.
