@@ -70,9 +70,12 @@ agent and for the human, not for you. Your context has to last the whole run.
 Spawn every agent with the Agent tool, in the background, with
 `subagent_type` set to the agent's name. Pass `model` from `job.json`
 `agents` for the reviewers, and never for intake, spec-writer, builder or
-approver: their frontmatter sets it. Each agent replies with one line;
-you are notified when it finishes, and you advance that job then. While agents
-run, don't poll and don't wait: end your turn with a one-line status.
+approver: their frontmatter sets it. Each agent replies with one line. That
+reply arriving as a message is your signal: advance the job in the same turn.
+Never end a turn to wait for an agent's task-notification after its reply has
+arrived: that notification doesn't start a turn, so the run would sit until
+the user asks. End your turn with a one-line status only while an agent that
+hasn't replied yet is still running; don't poll.
 
 Every prompt starts with the job's header, built from `job.json`:
 
@@ -113,7 +116,9 @@ decision:
 gate's `round-<N-1>/checks.md`, the reviews in `round-<N-1>/`, or
 `feedback-<k>.md`. When it returns, read `build.md`'s first line:
 
-- `STATUS: READY`: `factory/bin/job advance <id> gate`, then go to **gate**. If
+- `STATUS: READY`: `factory/bin/job advance <id> gate`, then go to **gate**
+  right away: the gate itself waits for the builder's stop hook to finish its
+  run of the checks. If
   `advance` refuses (nothing pushed, no PR, a dirty tree), resume the builder
   once with the refusal. If it refuses again, stop this job and tell the user.
 - `STATUS: BLOCKED`: `factory/bin/job advance <id> needs-human`.
