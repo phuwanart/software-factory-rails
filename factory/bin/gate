@@ -12,6 +12,7 @@ branch modifies or deletes a file matching config.json `protected_paths`
 (fnmatch patterns, where `*` also matches `/`). Adding new files is fine.
 """
 
+import fcntl
 import fnmatch
 import json
 import subprocess
@@ -52,10 +53,18 @@ def protected_changes(worktree):
     return hits
 
 
-def run_checks(worktree):
-    start = time.monotonic()
-    res = subprocess.run(["bash", str(CHECKS)], cwd=worktree, capture_output=True, text=True)
-    return res.returncode, res.stdout + res.stderr, int(time.monotonic() - start)
+def run_checks(worktree, wait=True):
+    """Run checks.sh in the worktree, one run at a time. None when wait is False and a run is on."""
+    # The builder's stop hook and the gate both land here just after the builder hands back;
+    # two runs at once in one worktree fail with `database is locked`.
+    with open(FACTORY / "jobs" / Path(worktree).name / "checks.lock", "w") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX if wait else fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            return None
+        start = time.monotonic()
+        res = subprocess.run(["bash", str(CHECKS)], cwd=worktree, capture_output=True, text=True)
+        return res.returncode, res.stdout + res.stderr, int(time.monotonic() - start)
 
 
 def gate(job_id, merge):
@@ -97,7 +106,10 @@ def hook():
     prompt = content if isinstance(content, str) else " ".join(b.get("text", "") for b in content)
     job_id = prompt.split("Job: ", 1)[1].split(".", 1)[0]
     job = json.loads((FACTORY / "jobs" / job_id / "job.json").read_text())
-    code, log, _ = run_checks(job["worktree"])
+    ran = run_checks(job["worktree"], wait=False)
+    if ran is None:
+        sys.exit(0)  # the gate is already judging this worktree
+    code, log, _ = ran
     if code != 0:
         tail = "\n".join(log.rstrip().splitlines()[-40:])
         print(f"factory/checks.sh fails in your worktree (exit {code}). The gate will reject this "
