@@ -286,6 +286,14 @@ to whichever of the two holds the rest. Make sure it says:
   `bin/dev` for assets (Tailwind or JS watchers in `Procfile.dev`), build them
   once first (`bin/rails tailwindcss:build`, `yarn build`) instead of running
   the watchers;
+- when the app has sign-in, a **Dev sign-in** command: it creates, or finds, a
+  local review account in the checkout's development database and prints its
+  email and password, so the builder and the UX and UI reviewers can see pages
+  behind sign-in. Pin it to development and make it idempotent, for example
+  with the Rails 8 authentication generator:
+  `bin/rails runner -e development 'User.find_or_create_by!(email_address: "factory-review@example.com") { |u| u.password = "factory-review-1" }; puts "factory-review@example.com factory-review-1"'`.
+  Leave it out if the app has no sign-in yet; add it with the milestone that
+  adds sign-in;
 - a **Verification** section: each command from `factory/checks.sh`, what its
   healthy output looks like (nothing from `bin/rubocop --format quiet`,
   `0 failures, 0 errors`,

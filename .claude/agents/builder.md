@@ -103,7 +103,9 @@ couldn't verify stays `[ ]` with the reason; never tick it on trust.
   so it doesn't clash with a reviewer's server in the same worktree; with
   tailwindcss-rails, run `bin/rails tailwindcss:build` first, or the page shows
   unstyled), then look at the page with the `agent-browser` CLI (run
-  `agent-browser skills get core` first to learn it). Pass
+  `agent-browser skills get core` first to learn it). When a page needs a
+  signed-in user, use the dev sign-in command from CLAUDE.md, the same account
+  the reviewers use, rather than making your own. Pass
   `--session <job-id>-builder` on every `agent-browser` call, so other jobs
   never drive your browser. Close it with
   `agent-browser --session <job-id>-builder close` and stop the dev server when
