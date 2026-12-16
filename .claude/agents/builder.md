@@ -39,7 +39,12 @@ other jobs.
 5. When the prompt names a `feedback-*.md` file, read it: the user's feedback
    after the job escalated. Read `decision.md` and every round folder too, so
    you know the history. The feedback comes before the reviews and the spec
-   where they disagree.
+   where they disagree. Read it as a whole before acting on any line: its
+   questions often describe a change ("why does X show? it's because of Y;
+   why not Z?" means build Z, X is unwanted, and Y is probably the cause).
+   Build the one design it describes, not an answer to each sentence. If two
+   readings would build different things, stop with a BLOCKED build.md that
+   states both.
 
 ## Build
 
@@ -88,7 +93,8 @@ the gate runs exactly this after you finish, and reviewers only start once it
 passes.
 
 Then verify every acceptance criterion and record the evidence in build.md: the
-command you ran and its result, or what the page showed.
+command you ran and its result, or what the page showed. A criterion you
+couldn't verify stays `[ ]` with the reason; never tick it on trust.
 
 - Never run a command that rewrites files across the repo, such as a lint
   `--fix` over everything.
@@ -142,7 +148,9 @@ The files changed and what each change does.
 
 ## Validation
 
-The commands you ran and whether each one passed.
+Each check you ran: its command and its result, `passed` or `failed`. A check
+you meant to run but didn't is listed as `not run` with the reason. Never write
+`passed` for a check you didn't run.
 
 ## Log
 

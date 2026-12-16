@@ -177,7 +177,9 @@ then moves the job to `merged`; stop any agents still running for it.
 4. When nothing is queued or running, print `factory/bin/job summary <ids>`
    for the jobs this run touched, then list what waits on a human: PRs to
    review (merge one to approve it, or give feedback with `/factory`) and
-   questions waiting on authors.
+   questions waiting on authors. Then ask what to do next with the
+   AskUserQuestion tool, one option per waiting item: a dialog notifies the
+   user, a question in the reply doesn't.
 
 **Resuming.** State lives in files, so a new session picks up where a dead one
 stopped. For a `resume` job, run its stage's step again: `intake` and `spec`
@@ -197,7 +199,7 @@ summary line for that job.
 ## /factory issues M<n>
 
 Run `factory/bin/issues M<n> --dry-run` and show the user its lines. If any
-line says `would create`, ask before creating, then run `factory/bin/issues M<n>`
+line says `would create`, ask before creating with the AskUserQuestion tool, then run `factory/bin/issues M<n>`
 and show its lines. It refuses a task file that isn't merged to the base branch
 or whose headings don't parse: pass its message on. Don't start a run
 afterwards unless the user asks.
@@ -207,7 +209,7 @@ afterwards unless the user asks.
 Anything else after `/factory` is the user talking to the factory. Work out
 what they want and act on it. Every change of state still goes through the
 scripts. When it isn't clear which job they mean, or whether it's feedback or a
-new feature, ask.
+new feature, ask with the AskUserQuestion tool.
 
 - **A question** (status, cost, why a job escalated, what a reviewer said):
   answer from `factory/bin/job summary`, `job.json` and the job's files. Here

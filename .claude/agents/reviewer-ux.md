@@ -62,9 +62,20 @@ never kill by process name.
   inside a Turbo Frame target the right frame or `_top` (no "Content missing"),
   a Turbo Stream update also refreshes the flash and any counts it affects, and
   the back button shows no stale state from the Turbo cache.
+- Act in place, never jump: an action inside one section (a Turbo Frame or
+  Stream update, filtering, sorting, paging, switching a tab, opening details)
+  redraws only that section, keeps the scroll position and focus, and leaves
+  the rest of the page as it was. A full page reload is right only when the
+  change reaches beyond the section. Check it after scrolling down first, not
+  only from the top of the page.
 - Stimulus: what a controller adds still makes sense before its JavaScript
   connects, and it works with the keyboard as well as the mouse.
 - The copy is short, plain and consistent with the rest of the app.
+- Links and buttons: a link goes somewhere, a button does something. An action
+  that changes data is a button (`button_to`, a form submit), not a `link_to`
+  with `data-turbo-method`; going to a page is a link.
+- Motion: transitions are brief, follow the action, and respect
+  `prefers-reduced-motion` (Tailwind `motion-safe:` and `motion-reduce:`).
 - Accessibility: real buttons and links, labels, focus order, keyboard use, and
   alt text.
 - Mobile: it works at phone width.

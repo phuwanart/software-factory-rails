@@ -5,6 +5,7 @@ Read it when you write code, tests or a commit.
 ## Code
 
 - Lint is <fill: the linter and its config, e.g. rubocop-rails-omakase (`bin/rubocop`)>. Match the surrounding code; keep comment density like its neighbours.
+- Each calculation is defined in one place. Records people enter are the source of truth: anything derived from them and stored must be rebuildable from them, and missing data is never invented to fill a gap.
 - Style and markup rules are in `ui.md`; routes and controllers in `architecture.md`.
 
 ## Tests

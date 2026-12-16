@@ -52,7 +52,10 @@ rewrites files, such as `--fix`.
   and undo in `disconnect()` what `connect()` set up. Turbo Stream targets
   come from `dom_id`, not hand-built ids.
 - **Simplicity**: it is the smallest change that fully meets the spec, with no
-  speculative options, fallbacks, hidden defaults or swallowed errors.
+  speculative options, fallbacks, hidden defaults or swallowed errors. A model
+  validation that repeats a database constraint, or a controller or workflow
+  check that repeats a model validation, is defence in depth, not
+  duplication: never ask to remove either.
 - **Reuse**: it uses existing helpers, components and patterns instead of
   duplicating them.
 - **Conventions**: the repo's style as CLAUDE.md and the neighbouring code show
