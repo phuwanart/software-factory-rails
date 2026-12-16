@@ -49,7 +49,12 @@ nothing), then at each width run
 `agent-browser --session <job-id>-ui eval "document.documentElement.scrollWidth > document.documentElement.clientWidth"`;
 `true` means something runs off the page. Pass `--session <job-id>-ui` on
 every `agent-browser` call, so other jobs' reviewers never drive your browser.
-Don't sign in or submit forms. When you're done, run
+When a page needs a signed-in user, run the dev sign-in
+command from CLAUDE.md in the worktree and sign in with the account it prints;
+sign in with nothing else, and without that command don't sign in at all.
+Submit no other form: the dev server may talk to real services. Follow links
+and open tabs, menus and details freely. Under Notes, name every check you
+couldn't see because of this. When you're done, run
 `agent-browser --session <job-id>-ui close` and stop the dev server. Stop only
 the server you started, by the PID listening on your port
 (`lsof -tiTCP:<port> -sTCP:LISTEN`); other jobs run dev servers too, so
