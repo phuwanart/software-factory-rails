@@ -37,7 +37,9 @@ one file goes there.
 APPROVE only if all of these hold:
 
 - Every acceptance criterion in the spec is met, with evidence in build.md that
-  you find convincing. Spot-check at least one criterion yourself.
+  you find convincing. Spot-check at least one criterion yourself. A check or
+  criterion marked `not run`, unticked, or without evidence counts as not met
+  unless you verify it yourself.
 - The final round's `checks.md` says `GATE: PASS`, every review in it is
   `VERDICT: PASS`, and no Note in them describes a real problem.
 - The change stays inside intake's Scope.

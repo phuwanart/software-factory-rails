@@ -43,7 +43,11 @@ With tailwindcss-rails, build the CSS first, or the page shows unstyled:
 `cd <worktree> && bin/rails db:prepare && bin/rails tailwindcss:build && bin/rails server -p <port> -P tmp/pids/server-<port>.pid -d`.
 
 Then use the `agent-browser` CLI (run `agent-browser skills get core` first) to
-screenshot the page at desktop and phone widths. Pass `--session <job-id>-ui` on
+screenshot the page at desktop and phone widths. Measure as well as look:
+open any tab, details or menu the change adds first (a closed one measures as
+nothing), then at each width run
+`agent-browser --session <job-id>-ui eval "document.documentElement.scrollWidth > document.documentElement.clientWidth"`;
+`true` means something runs off the page. Pass `--session <job-id>-ui` on
 every `agent-browser` call, so other jobs' reviewers never drive your browser.
 Don't sign in or submit forms. When you're done, run
 `agent-browser --session <job-id>-ui close` and stop the dev server. Stop only
@@ -92,6 +96,9 @@ Non-blocking observations. Optional.
 - The first line must be exactly `VERDICT: PASS` or `VERDICT: CHANGES`.
 - Use CHANGES only for visible inconsistencies or breakage. Put matters of
   taste under Notes.
+- When the change sets a pattern (a table, a button, a form layout) that other
+  places in the app now don't match, list those places under Notes, one line
+  each with its path. They are for a later issue, not this branch.
 - `## Summary` comes right after the header: 3 to 5 short bullets a human can
   skim on the dashboard. The detail goes in the sections below it.
 - Under Findings, write "None." when there are none.
